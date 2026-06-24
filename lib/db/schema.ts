@@ -141,3 +141,39 @@ export const studentClass = pgTable("student_class", {
     .references(() => session.id)
     .notNull(),
 });
+
+export const resultStatusEnum = pgEnum("result_status", [
+  "draft",
+  "teacher_submitted",
+  "approved",
+]);
+
+export const reportCard = pgTable(
+  "report_card",
+  {
+    id: serial("id").primaryKey(),
+
+    studentId: integer("student_id")
+      .references(() => student.id)
+      .notNull(),
+
+    classId: integer("class_id")
+      .references(() => schoolClass.id)
+      .notNull(),
+
+    termId: integer("term_id")
+      .references(() => term.id)
+      .notNull(),
+
+    classTeacherComment: text("class_teacher_comment"),
+
+    adminComment: text("admin_comment"),
+
+    status: resultStatusEnum("status").default("draft").notNull(),
+
+    approvedBy: integer("approved_by").references(() => admin.id),
+
+    approvedAt: timestamp("approved_at"),
+  },
+  (table) => [unique().on(table.studentId, table.classId, table.termId)]
+);

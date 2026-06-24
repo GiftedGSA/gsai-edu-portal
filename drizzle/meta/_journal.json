@@ -15,6 +15,13 @@
       "when": 1782075444998,
       "tag": "0001_kind_mercury",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782281156456,
+      "tag": "0002_purple_unus",
+      "breakpoints": true
     }
   ]
 }
