@@ -1,18 +1,42 @@
+import { School } from "lucide-react";
 import LoginForm from "@/components/LoginForm";
+import Link from "next/link";
 
 export default function TeacherLoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md p-8 bg-white rounded-lg shadow-md border border-gray-100">
+    <main className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-100 overflow-hidden px-4">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-100/40 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-sky-100/30 via-transparent to-transparent pointer-events-none" />
+
+      <div className="relative w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-800">Staff Portal</h1>
+          <Link href="/" className="inline-flex items-center gap-2 mb-6">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-600 shadow-md">
+              <School className="size-4 text-white" />
+            </div>
+            <span className="text-lg font-bold bg-gradient-to-r from-blue-700 to-sky-700 bg-clip-text text-transparent">
+              {process.env.NEXT_PUBLIC_SCHOOL_NAME ?? 'School'} EduPortal
+            </span>
+          </Link>
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-sky-600 shadow-lg">
+            <School className="size-7 text-white" />
+          </div>
+          <h1 className="text-2xl font-bold text-slate-800">Staff Portal</h1>
+          <p className="mt-1 text-sm text-slate-500">Classroom and results portal</p>
         </div>
 
-        <LoginForm type="teacher" />
-
-        <div className="mt-6 text-center text-sm text-gray-500">
-          <p>Having trouble logging in? Contact the Admin office.</p>
+        <div className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-8 shadow-xl">
+          <LoginForm type="teacher" />
+          <div className="mt-6 text-center text-xs text-slate-400">
+            Having trouble logging in? Contact the Admin office.
+          </div>
         </div>
+
+        <p className="mt-6 text-center text-xs text-slate-400">
+          <Link href="/" className="hover:text-slate-600 transition-colors">
+            &larr; Back to home
+          </Link>
+        </p>
       </div>
     </main>
   );

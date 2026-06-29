@@ -50,14 +50,16 @@ export const term = pgTable("term", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   sessionId: integer("session_id")
-    .references(() => session.id)
+    .references(() => session.id, { onDelete: "cascade" })
     .notNull(),
 });
 
 export const schoolClass = pgTable("class", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  classTeacherId: integer("class_teacher_id").references(() => teacher.id),
+  classTeacherId: integer("class_teacher_id").references(() => teacher.id, {
+    onDelete: "set null",
+  }),
 });
 
 export const subject = pgTable("subject", {
@@ -68,18 +70,20 @@ export const subject = pgTable("subject", {
 export const classSubject = pgTable("class_subject", {
   id: serial("id").primaryKey(),
   classId: integer("class_id")
-    .references(() => schoolClass.id)
+    .references(() => schoolClass.id, { onDelete: "cascade" })
     .notNull(),
   subjectId: integer("subject_id")
-    .references(() => subject.id)
+    .references(() => subject.id, { onDelete: "cascade" })
     .notNull(),
-  teacherId: integer("teacher_id").references(() => teacher.id),
+  teacherId: integer("teacher_id").references(() => teacher.id, {
+    onDelete: "set null",
+  }),
 });
 
 export const scoreSetup = pgTable("score_setup", {
   id: serial("id").primaryKey(),
   classSubjectId: integer("class_subject_id")
-    .references(() => classSubject.id)
+    .references(() => classSubject.id, { onDelete: "cascade" })
     .notNull(),
   columnName: text("column_name").notNull(),
   maxScore: integer("max_score").notNull(),
@@ -90,16 +94,16 @@ export const studentScore = pgTable(
   {
     id: serial("id").primaryKey(),
     studentId: integer("student_id")
-      .references(() => student.id)
+      .references(() => student.id, { onDelete: "cascade" })
       .notNull(),
     classSubjectId: integer("class_subject_id")
-      .references(() => classSubject.id)
+      .references(() => classSubject.id, { onDelete: "cascade" })
       .notNull(),
     termId: integer("term_id")
-      .references(() => term.id)
+      .references(() => term.id, { onDelete: "cascade" })
       .notNull(),
     scoreSetupId: integer("score_setup_id")
-      .references(() => scoreSetup.id)
+      .references(() => scoreSetup.id, { onDelete: "cascade" })
       .notNull(),
     score: integer("score").notNull(),
     updatedAt: timestamp("updated_at").defaultNow(),
@@ -110,10 +114,10 @@ export const studentScore = pgTable(
 export const attendanceSession = pgTable("attendance_session", {
   id: serial("id").primaryKey(),
   termId: integer("term_id")
-    .references(() => term.id)
+    .references(() => term.id, { onDelete: "cascade" })
     .notNull(),
   classId: integer("class_id")
-    .references(() => schoolClass.id)
+    .references(() => schoolClass.id, { onDelete: "cascade" })
     .notNull(),
   date: date("date").defaultNow().notNull(),
 });
@@ -121,26 +125,30 @@ export const attendanceSession = pgTable("attendance_session", {
 export const attendanceRecord = pgTable("attendance_record", {
   id: serial("id").primaryKey(),
   attendanceSessionId: integer("attendance_session_id")
-    .references(() => attendanceSession.id)
+    .references(() => attendanceSession.id, { onDelete: "cascade" })
     .notNull(),
   studentId: integer("student_id")
-    .references(() => student.id)
+    .references(() => student.id, { onDelete: "cascade" })
     .notNull(),
   status: attendanceStatusEnum("status").notNull(),
 });
 
-export const studentClass = pgTable("student_class", {
-  id: serial("id").primaryKey(),
-  studentId: integer("student_id")
-    .references(() => student.id)
-    .notNull(),
-  classId: integer("class_id")
-    .references(() => schoolClass.id)
-    .notNull(),
-  sessionId: integer("session_id")
-    .references(() => session.id)
-    .notNull(),
-});
+export const studentClass = pgTable(
+  "student_class",
+  {
+    id: serial("id").primaryKey(),
+    studentId: integer("student_id")
+      .references(() => student.id, { onDelete: "cascade" })
+      .notNull(),
+    classId: integer("class_id")
+      .references(() => schoolClass.id, { onDelete: "cascade" })
+      .notNull(),
+    sessionId: integer("session_id")
+      .references(() => session.id, { onDelete: "cascade" })
+      .notNull(),
+  },
+  (table) => [unique().on(table.studentId, table.sessionId)]
+);
 
 export const resultStatusEnum = pgEnum("result_status", [
   "draft",
@@ -154,15 +162,15 @@ export const reportCard = pgTable(
     id: serial("id").primaryKey(),
 
     studentId: integer("student_id")
-      .references(() => student.id)
+      .references(() => student.id, { onDelete: "cascade" })
       .notNull(),
 
     classId: integer("class_id")
-      .references(() => schoolClass.id)
+      .references(() => schoolClass.id, { onDelete: "cascade" })
       .notNull(),
 
     termId: integer("term_id")
-      .references(() => term.id)
+      .references(() => term.id, { onDelete: "cascade" })
       .notNull(),
 
     classTeacherComment: text("class_teacher_comment"),
@@ -171,7 +179,9 @@ export const reportCard = pgTable(
 
     status: resultStatusEnum("status").default("draft").notNull(),
 
-    approvedBy: integer("approved_by").references(() => admin.id),
+    approvedBy: integer("approved_by").references(() => admin.id, {
+      onDelete: "set null",
+    }),
 
     approvedAt: timestamp("approved_at"),
   },

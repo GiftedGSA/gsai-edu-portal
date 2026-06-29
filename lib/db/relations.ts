@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import {
+  admin,
   teacher,
   student,
   session,
@@ -12,6 +13,7 @@ import {
   attendanceSession,
   attendanceRecord,
   studentClass,
+  reportCard,
 } from "./schema";
 
 
@@ -20,10 +22,15 @@ export const teacherRelations = relations(teacher, ({ many }) => ({
   classSubjects: many(classSubject),
 }));
 
+export const adminRelations = relations(admin, ({ many }) => ({
+  approvedCards: many(reportCard),
+}));
+
 export const studentRelations = relations(student, ({ many }) => ({
   scores: many(studentScore),
   attendance: many(attendanceRecord),
   enrollments: many(studentClass),
+  reportCards: many(reportCard),
 }));
 
 export const sessionRelations = relations(session, ({ many }) => ({
@@ -38,6 +45,7 @@ export const termRelations = relations(term, ({ one, many }) => ({
   }),
   attendanceSessions: many(attendanceSession),
   scores: many(studentScore),
+  reportCards: many(reportCard),
 }));
 
 export const classRelations = relations(schoolClass, ({ one, many }) => ({
@@ -48,6 +56,7 @@ export const classRelations = relations(schoolClass, ({ one, many }) => ({
   classSubjects: many(classSubject),
   enrollments: many(studentClass),
   attendanceSessions: many(attendanceSession),
+  reportCards: many(reportCard),
 }));
 
 export const subjectRelations = relations(subject, ({ many }) => ({
@@ -129,6 +138,25 @@ export const attendanceRecordRelations = relations(
     }),
   })
 );
+
+export const reportCardRelations = relations(reportCard, ({ one }) => ({
+  student: one(student, {
+    fields: [reportCard.studentId],
+    references: [student.id],
+  }),
+  class: one(schoolClass, {
+    fields: [reportCard.classId],
+    references: [schoolClass.id],
+  }),
+  term: one(term, {
+    fields: [reportCard.termId],
+    references: [term.id],
+  }),
+  approvedByAdmin: one(admin, {
+    fields: [reportCard.approvedBy],
+    references: [admin.id],
+  }),
+}));
 
 export const studentClassRelations = relations(studentClass, ({ one }) => ({
   student: one(student, {

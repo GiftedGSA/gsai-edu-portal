@@ -22,6 +22,20 @@
       "when": 1782281156456,
       "tag": "0002_purple_unus",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1782638479228,
+      "tag": "0003_aromatic_kingpin",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1782643157315,
+      "tag": "0004_common_eternity",
+      "breakpoints": true
     }
   ]
 }

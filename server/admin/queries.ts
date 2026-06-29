@@ -9,6 +9,7 @@ import {
   subject,
   classSubject,
   scoreSetup,
+  studentClass,
 } from "@/lib/db/schema";
 
 
@@ -121,5 +122,15 @@ export async function getSubjectsForClass(classId: number) {
 export async function getScoreSetup(classSubjectId: number) {
   return db.query.scoreSetup.findMany({
     where: eq(scoreSetup.classSubjectId, classSubjectId),
+  });
+}
+
+export async function getSessionEnrollments(sessionId: number) {
+  return db.query.studentClass.findMany({
+    where: eq(studentClass.sessionId, sessionId),
+    with: {
+      class: true,
+      student: true,
+    },
   });
 }

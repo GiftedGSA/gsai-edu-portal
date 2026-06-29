@@ -2,46 +2,37 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { reportCard } from "@/lib/db/schema";
 
-export async function createResultRecord(data: {
+export async function upsertResultRecord(data: {
   studentId: number;
   classId: number;
   termId: number;
+  comment: string;
 }) {
-  return db.insert(reportCard).values(data).returning();
-}
-
-export async function saveClassTeacherComment(
-  reportCardId: number,
-  comment: string
-) {
-  return db
-    .update(reportCard)
-    .set({
-      classTeacherComment: comment,
-    })
-    .where(eq(reportCard.id, reportCardId))
-    .returning();
-}
-
-export async function submitResultForApproval(reportCardId: number) {
-  return db
-    .update(reportCard)
-    .set({
+  const [record] = await db
+    .insert(reportCard)
+    .values({
+      studentId: data.studentId,
+      classId: data.classId,
+      termId: data.termId,
+      classTeacherComment: data.comment,
       status: "teacher_submitted",
     })
-    .where(eq(reportCard.id, reportCardId))
+    .onConflictDoUpdate({
+      target: [reportCard.studentId, reportCard.classId, reportCard.termId],
+      set: {
+        classTeacherComment: data.comment,
+        status: "teacher_submitted",
+      },
+    })
     .returning();
+  return record;
 }
 
-export async function getTeacherResultsAwaitingApproval(
-  classId: number,
-  termId: number
-) {
+export async function getClassReportCards(classId: number, termId: number) {
   return db.query.reportCard.findMany({
     where: and(
       eq(reportCard.classId, classId),
-      eq(reportCard.termId, termId),
-      eq(reportCard.status, "teacher_submitted")
+      eq(reportCard.termId, termId)
     ),
   });
 }

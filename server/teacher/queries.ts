@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   teacher,
@@ -98,4 +98,136 @@ export async function getTeacher(teacherId: number) {
   return db.query.teacher.findFirst({
     where: eq(teacher.id, teacherId),
   });
+}
+
+export type ScoreSheetSubject = {
+  id: number
+  subjectName: string
+}
+
+export type ScoreSheetStudent = {
+  studentId: number
+  firstName: string
+  lastName: string
+  scores: Record<number, number>
+}
+
+export type ScoreSheetData = {
+  subjects: ScoreSheetSubject[]
+  students: ScoreSheetStudent[]
+}
+
+export async function getScoreSheetData(
+  classId: number,
+  sessionId: number,
+  termId: number
+): Promise<ScoreSheetData> {
+  const subjectsData = await db.query.classSubject.findMany({
+    where: eq(classSubject.classId, classId),
+    with: {
+      subject: true,
+      scoreSetup: true,
+    },
+  })
+
+  const enrollments = await db.query.studentClass.findMany({
+    where: and(
+      eq(studentClass.classId, classId),
+      eq(studentClass.sessionId, sessionId)
+    ),
+    with: {
+      student: true,
+    },
+  })
+
+  const studentIds = enrollments.map((e) => e.studentId)
+  const classSubjectIds = subjectsData.map((cs) => cs.id)
+
+  const allScores =
+    studentIds.length > 0 && classSubjectIds.length > 0
+      ? await db.query.studentScore.findMany({
+          where: and(
+            inArray(studentScore.studentId, studentIds),
+            inArray(studentScore.classSubjectId, classSubjectIds),
+            eq(studentScore.termId, termId)
+          ),
+        })
+      : []
+
+  const subjects: ScoreSheetSubject[] = subjectsData.map((cs) => ({
+    id: cs.id,
+    subjectName: cs.subject?.name ?? "",
+  }))
+
+  const students: ScoreSheetStudent[] = enrollments.map((enrollment) => {
+    const studentScores = allScores.filter(
+      (s) => s.studentId === enrollment.studentId
+    )
+
+    const scores: Record<number, number> = {}
+
+    for (const cs of subjectsData) {
+      const csScores = studentScores.filter((s) => s.classSubjectId === cs.id)
+      const total = csScores.reduce((sum, s) => sum + s.score, 0)
+      scores[cs.id] = total
+    }
+
+    return {
+      studentId: enrollment.studentId,
+      firstName: enrollment.student.firstName,
+      lastName: enrollment.student.lastName,
+      scores,
+    }
+  })
+
+  return { subjects, students }
+}
+
+export async function calculateClassPositions(
+  classId: number,
+  sessionId: number,
+  termId: number
+): Promise<Record<number, number>> {
+  const enrollments = await db.query.studentClass.findMany({
+    where: and(
+      eq(studentClass.classId, classId),
+      eq(studentClass.sessionId, sessionId)
+    ),
+  })
+
+  const studentIds = enrollments.map((e) => e.studentId)
+  if (studentIds.length === 0) return {}
+
+  const allScores = await db.query.studentScore.findMany({
+    where: and(
+      inArray(studentScore.studentId, studentIds),
+      eq(studentScore.termId, termId)
+    ),
+  })
+
+  const totals: Record<number, number> = {}
+  for (const s of allScores) {
+    totals[s.studentId] = (totals[s.studentId] ?? 0) + s.score
+  }
+
+  const ranked = Object.entries(totals)
+    .map(([sid, total]) => ({ studentId: Number(sid), total }))
+    .sort((a, b) => b.total - a.total)
+
+  const positions: Record<number, number> = {}
+  let currentRank = 1
+  for (let i = 0; i < ranked.length; i++) {
+    if (i > 0 && ranked[i].total < ranked[i - 1].total) {
+      currentRank = i + 1
+    }
+    positions[ranked[i].studentId] = currentRank
+  }
+
+  for (const sid of studentIds) {
+    if (!(sid in positions)) {
+      positions[sid] = ranked.length + 1
+    }
+  }
+
+  return positions
 }
