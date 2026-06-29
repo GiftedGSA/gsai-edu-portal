@@ -14,6 +14,7 @@ import {
   Trophy,
 } from "lucide-react"
 import { AdminCharts } from "@/features/admin/components/admin-charts"
+import { DownloadBackup } from "@/components/shared/download-backup"
 
 export default async function AdminDashboardPage() {
   const sessionData = await auth()
@@ -33,7 +34,6 @@ export default async function AdminDashboardPage() {
     where: eq(reportCard.status, "teacher_submitted"),
   })
 
-  // Get class-wise student counts
   const classes = await db.query.schoolClass.findMany()
   const classDataPromises = classes.map(async (c) => {
     const count = await db.select({ count: sql<number>`count(*)` })
@@ -44,7 +44,6 @@ export default async function AdminDashboardPage() {
   })
   const classData = await Promise.all(classDataPromises)
 
-  // Get result stats
   const allResults = await db.query.reportCard.findMany()
   const approved = allResults.filter(r => r.status === "approved").length
   const pending = allResults.filter(r => r.status === "teacher_submitted").length
@@ -55,7 +54,9 @@ export default async function AdminDashboardPage() {
       <PageHeader
         title={`Welcome, ${user?.name}`}
         description="Overview of your school management system"
-      />
+      >
+        <DownloadBackup />
+      </PageHeader>
       <StatsGrid>
         <DashboardCard label="Total Students" value={studentsCount} icon={<GraduationCap className="size-4" />} />
         <DashboardCard label="Total Teachers" value={teachersCount} icon={<Users className="size-4" />} />

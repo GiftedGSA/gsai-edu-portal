@@ -36,6 +36,13 @@
       "when": 1782643157315,
       "tag": "0004_common_eternity",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1782769020474,
+      "tag": "0005_outgoing_tana_nile",
+      "breakpoints": true
     }
   ]
 }

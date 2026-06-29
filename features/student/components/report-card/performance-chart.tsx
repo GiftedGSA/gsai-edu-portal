@@ -8,17 +8,10 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell,
 } from "recharts"
 import type { SubjectGroup } from "./types"
 
-const PIE_COLORS = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
-]
+const CHART_BLUE = "#3B82F6"
 
 type Props = {
   subjects: SubjectGroup[]
@@ -34,7 +27,7 @@ export function PerformanceChart({ subjects }: Props) {
 
   if (data.length === 0) {
     return (
-      <div className="border border-border rounded-md p-8 text-center text-sm text-muted-foreground">
+      <div className="border border-black rounded-md p-8 text-center text-sm text-black">
         No subject data available for chart
       </div>
     )
@@ -42,30 +35,30 @@ export function PerformanceChart({ subjects }: Props) {
 
   return (
     <div className="w-full">
-      <p className="font-semibold text-xs mb-2">SUBJECT PERFORMANCE CHART</p>
-      <div className="border border-border rounded-sm p-3">
+      <p className="font-semibold text-xs mb-2 text-black">SUBJECT PERFORMANCE CHART</p>
+      <div className="border border-black rounded-sm p-3">
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#000" />
             <XAxis
               dataKey="subject"
-              tick={{ fontSize: 10 }}
-              axisLine={{ stroke: "hsl(var(--border))" }}
+              tick={{ fontSize: 10, fill: "#000" }}
+              axisLine={{ stroke: "#000" }}
               tickLine={false}
             />
             <YAxis
               domain={[0, 100]}
-              tick={{ fontSize: 10 }}
-              axisLine={{ stroke: "hsl(var(--border))" }}
+              tick={{ fontSize: 10, fill: "#000" }}
+              axisLine={{ stroke: "#000" }}
               tickLine={false}
               tickFormatter={(v: number) => `${v}%`}
             />
             <Tooltip
               contentStyle={{
                 fontSize: 12,
-                borderRadius: 6,
-                border: "1px solid hsl(var(--border))",
-                background: "hsl(var(--background))",
+                borderRadius: 0,
+                border: "1px solid #000",
+                background: "#fff",
               }}
               formatter={(_value, _name, entry) => {
                 const payload = entry?.payload as { pct: number; score: number; max: number } | undefined
@@ -73,11 +66,7 @@ export function PerformanceChart({ subjects }: Props) {
                 return [`${payload.score}/${payload.max} (${payload.pct}%)`, "Score"]
               }}
             />
-            <Bar dataKey="pct" radius={[4, 4, 0, 0]} maxBarSize={40}>
-              {data.map((_, index) => (
-                <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-              ))}
-            </Bar>
+            <Bar dataKey="pct" radius={[2, 2, 0, 0]} maxBarSize={40} fill={CHART_BLUE} />
           </BarChart>
         </ResponsiveContainer>
       </div>

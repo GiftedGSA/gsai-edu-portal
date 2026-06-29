@@ -24,7 +24,7 @@ export type ReportData = {
   approvedAt: Date | null
   student: { firstName: string; lastName: string; admissionNo: string } | null
   class: { name: string } | null
-  term: { name: string; session: { name: string } } | null
+  term: { name: string; session: { name: string }; nextTermBegins: string | null } | null
 }
 
 export type ReportCardProps = {

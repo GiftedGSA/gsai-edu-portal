@@ -47,8 +47,8 @@ export function ReportCard({
     @page { size: A4; margin: 15mm; }
     body { font-family: 'Times New Roman', Times, serif; font-size: 12px; line-height: 1.4; color: #000; background: #fff; padding: 20px; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #222; padding: 4px 6px; text-align: left; }
-    th { background: #f0f0f0; font-weight: 700; }
+    th, td { border: 1px solid #000; padding: 4px 6px; text-align: left; }
+    th { background: #f3f4f6; font-weight: 700; }
     .text-center { text-align: center; }
     .font-bold { font-weight: 700; }
     .text-xs { font-size: 10px; }
@@ -114,77 +114,75 @@ export function ReportCard({
       </div>
 
       <div ref={printRef} className="report-card print-sheet">
-        <SchoolHeader />
-
-        <div className="text-center mb-4">
-          <h2 className="text-base font-bold uppercase tracking-wider border-b-2 border-black inline-block pb-1">
-            {report.term?.name} REPORT SHEET {report.term?.session?.name}
-          </h2>
-        </div>
+        <SchoolHeader term={report.term?.name ?? ""} session={report.term?.session?.name ?? ""} />
 
         {/* Student Information */}
-        <table className="w-full border border-border mb-4">
+        <table className="w-full border border-black mb-4">
           <tbody>
             <tr>
-              <td className="border border-border px-3 py-1.5 w-1/4 font-semibold text-xs">Name:</td>
-              <td className="border border-border px-3 py-1.5 w-1/4 text-xs">
+              <td className="border border-black px-3 py-1.5 w-1/4 font-semibold text-xs text-black">Name:</td>
+              <td className="border border-black px-3 py-1.5 w-1/4 text-xs text-black">
                 {report.student?.lastName} {report.student?.firstName}
               </td>
-              <td className="border border-border px-3 py-1.5 w-1/4 font-semibold text-xs">Class:</td>
-              <td className="border border-border px-3 py-1.5 w-1/4 text-xs">{report.class?.name}</td>
+              <td className="border border-black px-3 py-1.5 w-1/4 font-semibold text-xs text-black">Class:</td>
+              <td className="border border-black px-3 py-1.5 w-1/4 text-xs text-black">{report.class?.name}</td>
             </tr>
             <tr>
-              <td className="border border-border px-3 py-1.5 font-semibold text-xs">Admission No:</td>
-              <td className="border border-border px-3 py-1.5 text-xs">{report.student?.admissionNo}</td>
-              <td className="border border-border px-3 py-1.5 font-semibold text-xs">Term:</td>
-              <td className="border border-border px-3 py-1.5 text-xs">{report.term?.name}</td>
+              <td className="border border-black px-3 py-1.5 font-semibold text-xs text-black">Admission No:</td>
+              <td className="border border-black px-3 py-1.5 text-xs text-black">{report.student?.admissionNo}</td>
+              <td className="border border-black px-3 py-1.5 font-semibold text-xs text-black">Term:</td>
+              <td className="border border-black px-3 py-1.5 text-xs text-black">{report.term?.name}</td>
             </tr>
             <tr>
-              <td className="border border-border px-3 py-1.5 font-semibold text-xs">Session:</td>
-              <td className="border border-border px-3 py-1.5 text-xs">{report.term?.session?.name}</td>
-              <td className="border border-border px-3 py-1.5 font-semibold text-xs">Next Term Begins:</td>
-              <td className="border border-border px-3 py-1.5 text-xs">—</td>
+              <td className="border border-black px-3 py-1.5 font-semibold text-xs text-black">Session:</td>
+              <td className="border border-black px-3 py-1.5 text-xs text-black">{report.term?.session?.name}</td>
+              <td className="border border-black px-3 py-1.5 font-semibold text-xs text-black">Next Term Begins:</td>
+              <td className="border border-black px-3 py-1.5 text-xs text-black">{report.term?.nextTermBegins ?? "—"}</td>
+            </tr>
+            <tr>
+              <td className="border border-black px-3 py-1.5 font-semibold text-xs text-black">Class Teacher:</td>
+              <td className="border border-black px-3 py-1.5 text-xs text-black" colSpan={3}>{classTeacherName || "—"}</td>
             </tr>
           </tbody>
         </table>
 
         {/* Subject Scores Table */}
-        <table className="w-full border border-border mb-4">
+        <table className="w-full border border-black mb-4">
           <thead>
-            <tr className="bg-muted/50">
-              <th className="border border-border px-2 py-1.5 text-left text-[10px] font-semibold">Subject</th>
+            <tr className="bg-gray-100">
+              <th className="border border-black px-2 py-1.5 text-left text-[10px] font-semibold text-black">Subject</th>
               {subjects[0]?.components.map((c, i) => (
-                <th key={i} className="border border-border px-2 py-1.5 text-center text-[10px] font-semibold">
+                <th key={i} className="border border-black px-2 py-1.5 text-center text-[10px] font-semibold text-black">
                   {c.column}
                   <br />
                   <span className="text-[9px] font-normal">({c.maxScore})</span>
                 </th>
               ))}
-              <th className="border border-border px-2 py-1.5 text-center text-[10px] font-semibold">
+              <th className="border border-black px-2 py-1.5 text-center text-[10px] font-semibold text-black">
                 Total
                 <br />
                 <span className="text-[9px] font-normal">(100)</span>
               </th>
-              <th className="border border-border px-2 py-1.5 text-center text-[10px] font-semibold">Grade</th>
-              <th className="border border-border px-2 py-1.5 text-center text-[10px] font-semibold">Remark</th>
+              <th className="border border-black px-2 py-1.5 text-center text-[10px] font-semibold text-black">Grade</th>
+              <th className="border border-black px-2 py-1.5 text-center text-[10px] font-semibold text-black">Remark</th>
             </tr>
           </thead>
           <tbody>
             {subjects.map((subj) => {
               const scaledTotal = subj.maxTotal > 0 ? Math.round((subj.total / subj.maxTotal) * 100) : 0
               return (
-                <tr key={subj.subjectId} className="border-t border-border">
-                  <td className="border border-border px-2 py-1 text-[10px] font-medium">{subj.subject}</td>
+                <tr key={subj.subjectId} className="border-t border-black">
+                  <td className="border border-black px-2 py-1 text-[10px] font-medium text-black">{subj.subject}</td>
                   {subj.components.map((c, i) => (
-                    <td key={i} className="border border-border px-2 py-1 text-center text-[10px]">
+                    <td key={i} className="border border-black px-2 py-1 text-center text-[10px] text-black">
                       {c.score}
                     </td>
                   ))}
-                  <td className="border border-border px-2 py-1 text-center text-[10px] font-medium">{scaledTotal}</td>
-                  <td className="border border-border px-2 py-1 text-center text-[10px] font-medium">
+                  <td className="border border-black px-2 py-1 text-center text-[10px] font-medium text-black">{scaledTotal}</td>
+                  <td className="border border-black px-2 py-1 text-center text-[10px] font-medium text-black">
                     {getGrade(subj.total, subj.maxTotal)}
                   </td>
-                  <td className="border border-border px-2 py-1 text-center text-[10px]">
+                  <td className="border border-black px-2 py-1 text-center text-[10px] text-black">
                     {getRemark(subj.total, subj.maxTotal)}
                   </td>
                 </tr>
@@ -205,66 +203,44 @@ export function ReportCard({
 
         {/* Performance Summary */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <div className="border border-border rounded-sm p-3">
-            <p className="text-[10px] text-muted-foreground">Total Score</p>
-            <p className="text-lg font-bold">{totalScore}/{totalMax}</p>
-            <p className="text-[10px] text-muted-foreground">Percentage: {averagePct}%</p>
+          <div className="border border-black rounded-sm p-3">
+            <p className="text-[10px] text-gray-500">Total Score</p>
+            <p className="text-lg font-bold text-black">{totalScore}/{totalMax}</p>
+            <p className="text-[10px] text-gray-500">Percentage: {averagePct}%</p>
           </div>
-          <div className="border border-border rounded-sm p-3">
-            <p className="text-[10px] text-muted-foreground">Average</p>
-            <p className="text-lg font-bold">{average.toFixed(1)}</p>
-            <p className="text-[10px] text-muted-foreground">Overall Grade: {overallGrade}</p>
+          <div className="border border-black rounded-sm p-3">
+            <p className="text-[10px] text-gray-500">Average</p>
+            <p className="text-lg font-bold text-black">{average.toFixed(1)}</p>
+            <p className="text-[10px] text-gray-500">Overall Grade: {overallGrade}</p>
           </div>
-          <div className="border border-border rounded-sm p-3">
-            <p className="text-[10px] text-muted-foreground">Position</p>
-            <p className="text-lg font-bold">
+          <div className="border border-black rounded-sm p-3">
+            <p className="text-[10px] text-gray-500">Position</p>
+            <p className="text-lg font-bold text-black">
               {position}
-              <span className="text-sm text-muted-foreground"> / {totalStudents}</span>
+              <span className="text-sm text-gray-500"> / {totalStudents}</span>
             </p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[10px] text-gray-500">
               Attendance: {attendancePresent}/{attendanceTotal} ({attendancePct}%)
             </p>
           </div>
         </div>
 
-        {/* Promotion Status */}
-        <div className="border border-border rounded-sm p-3 mb-4">
-          <p className="text-[10px] text-muted-foreground">Promotion Status</p>
-          <p className="text-base font-bold">{averagePct >= 50 ? "Promoted" : "Not Promoted"}</p>
-        </div>
-
         {/* Comments Section */}
-        <div className="border border-border rounded-sm p-3 mb-4">
-          <p className="font-semibold text-xs mb-1">Class Teacher&apos;s Comment</p>
-          <div className="border border-border rounded-sm p-2 min-h-[48px] text-xs text-muted-foreground">
+        <div className="border border-black rounded-sm p-3 mb-4">
+          <p className="font-semibold text-xs mb-1 text-black">Class Teacher&apos;s Comment</p>
+          <div className="border border-black rounded-sm p-2 min-h-[48px] text-xs text-gray-500">
             {report.classTeacherComment || (
               <span className="italic">No comment</span>
             )}
           </div>
-          <div className="mt-2 flex justify-end">
-            <div className="text-right">
-              <div className="border-t border-black w-48 pt-0.5 text-xs">
-                {classTeacherName || "Class Teacher"}
-              </div>
-              <p className="text-[10px] text-muted-foreground">Signature &amp; Date</p>
-            </div>
-          </div>
         </div>
 
-        <div className="border border-border rounded-sm p-3 mb-4">
-          <p className="font-semibold text-xs mb-1">Head Teacher&apos;s Comment</p>
-          <div className="border border-border rounded-sm p-2 min-h-[48px] text-xs text-muted-foreground">
+        <div className="border border-black rounded-sm p-3 mb-4">
+          <p className="font-semibold text-xs mb-1 text-black">Head Teacher&apos;s Comment</p>
+          <div className="border border-black rounded-sm p-2 min-h-[48px] text-xs text-gray-500">
             {report.adminComment || (
               <span className="italic">No comment</span>
             )}
-          </div>
-          <div className="mt-2 flex justify-end">
-            <div className="text-right">
-              <div className="border-t border-black w-48 pt-0.5 text-xs">
-                Head Teacher
-              </div>
-              <p className="text-[10px] text-muted-foreground">Signature &amp; Date</p>
-            </div>
           </div>
         </div>
       </div>

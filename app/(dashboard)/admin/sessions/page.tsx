@@ -4,9 +4,16 @@ import { CreateSessionForm } from "@/features/admin/forms/create-session-form"
 import { getSessions } from "@/server/admin/queries"
 import { createSession } from "@/server/admin/creation"
 import { setActiveSession, deleteSession } from "@/server/admin/mutations"
+import { ExportCsv } from "@/components/shared/export-csv"
 
 export default async function SessionsPage() {
   const sessions = await getSessions()
+
+  const csvData = sessions.map((s) => ({
+    name: s.name,
+    isActive: s.isActive ? "Yes" : "No",
+    terms: (s.terms ?? []).map((t: { name: string }) => t.name).join("; "),
+  }))
 
   async function handleCreate(name: string) {
     "use server"
@@ -25,7 +32,17 @@ export default async function SessionsPage() {
 
   return (
     <div>
-      <PageHeader title="Sessions" description="Manage academic sessions" />
+      <PageHeader title="Sessions" description="Manage academic sessions">
+        <ExportCsv
+          data={csvData}
+          columns={[
+            { key: "name", label: "Session" },
+            { key: "isActive", label: "Active" },
+            { key: "terms", label: "Terms" },
+          ]}
+          filename="sessions"
+        />
+      </PageHeader>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <CreateSessionForm onCreate={handleCreate} />
         <SessionsList sessions={sessions} onSetActive={handleSetActive} onDelete={handleDelete} />

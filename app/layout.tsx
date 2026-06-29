@@ -26,18 +26,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const schoolName = process.env.NEXT_PUBLIC_SCHOOL_NAME ?? "School"
 
 export const metadata: Metadata = {
-  title: `${schoolName} EduPortal`,
-  description: `School management portal for ${schoolName} — admin, teachers, and students`,
+  title: `GSAI EduPortal`,
+  description: `School management portal for gsai — admin, teachers, and students`,
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>){
   return (
     <html
       lang="en"

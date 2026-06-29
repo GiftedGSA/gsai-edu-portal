@@ -20,6 +20,7 @@ import {
   Key,
   Sun,
   Moon,
+  ArrowUp,
   type LucideIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -50,6 +51,7 @@ const roleNav: Record<string, NavItem[]> = {
     { label: "Subjects", href: "/admin/subjects", icon: FolderKanban },
     { label: "Assignments", href: "/admin/assignments", icon: ClipboardCheck },
     { label: "Score Setup", href: "/admin/score-setup", icon: FileSpreadsheet },
+    { label: "Promotion", href: "/admin/promotion", icon: ArrowUp },
     { label: "Results", href: "/admin/results", icon: Trophy },
     { label: "Password Reset", href: "/admin/password-reset", icon: Key },
   ],

@@ -183,6 +183,80 @@ export async function getScoreSheetData(
   return { subjects, students }
 }
 
+export type SubjectScoreSummary = {
+  subjectId: number
+  subjectName: string
+  total: number
+  maxTotal: number
+  components: { column: string; score: number; maxScore: number }[]
+}
+
+export type StudentScoreSummary = {
+  subjects: SubjectScoreSummary[]
+  totalScore: number
+  totalMax: number
+  average: number
+  position: number
+  totalStudents: number
+}
+
+export async function getStudentScoreSummary(
+  studentId: number,
+  classId: number,
+  termId: number,
+  sessionId: number
+): Promise<StudentScoreSummary> {
+  const classSubjectsData = await db.query.classSubject.findMany({
+    where: eq(classSubject.classId, classId),
+    with: {
+      subject: true,
+      scoreSetup: true,
+    },
+  })
+
+  const scores = await db.query.studentScore.findMany({
+    where: and(
+      eq(studentScore.studentId, studentId),
+      eq(studentScore.termId, termId)
+    ),
+    with: {
+      scoreSetup: true,
+    },
+  })
+
+  const subjects: SubjectScoreSummary[] = classSubjectsData.map((cs) => {
+    const subjectScores = scores.filter((s) => s.classSubjectId === cs.id)
+    const total = subjectScores.reduce((sum, s) => sum + s.score, 0)
+    const maxTotal = cs.scoreSetup.reduce((sum, s) => sum + s.maxScore, 0)
+    return {
+      subjectId: cs.subject.id,
+      subjectName: cs.subject.name,
+      total,
+      maxTotal,
+      components: subjectScores.map((s) => ({
+        column: s.scoreSetup.columnName,
+        score: s.score,
+        maxScore: s.scoreSetup.maxScore,
+      })),
+    }
+  })
+
+  const totalScore = subjects.reduce((sum, s) => sum + s.total, 0)
+  const totalMax = subjects.reduce((sum, s) => sum + s.maxTotal, 0)
+
+  const positions = await calculateClassPositions(classId, sessionId, termId)
+  const totalStudents = Object.keys(positions).length
+
+  return {
+    subjects,
+    totalScore,
+    totalMax,
+    average: totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0,
+    position: positions[studentId] ?? 0,
+    totalStudents,
+  }
+}
+
 export async function calculateClassPositions(
   classId: number,
   sessionId: number,

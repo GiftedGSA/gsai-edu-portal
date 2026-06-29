@@ -9,6 +9,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
+import { ExportCsv } from "@/components/shared/export-csv"
 
 export default async function ClassDetailPage({
   params,
@@ -32,12 +33,29 @@ export default async function ClassDetailPage({
 
   const subjects = await getSubjectsForClass(Number(id))
 
+  const csvData = students.map((e, i) => ({
+    sn: i + 1,
+    lastName: e.student.lastName,
+    firstName: e.student.firstName,
+    admissionNo: e.student.admissionNo,
+  }))
+
   return (
     <div>
       <PageHeader
         title={schoolClass.name}
         description={schoolClass.classTeacher ? `Class Teacher: ${schoolClass.classTeacher.name}` : "No class teacher assigned"}
       >
+        <ExportCsv
+          data={csvData}
+          columns={[
+            { key: "sn", label: "S/N" },
+            { key: "lastName", label: "Last Name" },
+            { key: "firstName", label: "First Name" },
+            { key: "admissionNo", label: "Admission No" },
+          ]}
+          filename={`${schoolClass.name.replace(/\s/g, "-")}-students`}
+        />
         <Link href="/admin/classes">
           <Button variant="outline" size="sm">
             <ArrowLeft className="size-4" />

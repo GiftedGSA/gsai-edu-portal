@@ -41,7 +41,7 @@ export default function LoginGatewayPage() {
             <School className="size-5 text-white" />
           </div>
           <span className="text-xl font-bold bg-gradient-to-r from-indigo-700 to-purple-700 bg-clip-text text-transparent">
-            {process.env.NEXT_PUBLIC_SCHOOL_NAME ?? "School"} EduPortal
+           GSAI EduPortal
           </span>
         </div>
         <p className="hidden text-sm text-slate-500 sm:block">
@@ -57,8 +57,8 @@ export default function LoginGatewayPage() {
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl font-heading">
             Welcome to{" "}
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
-              EduPortal
+            <span className="bg-linear-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
+              GSAI Portal
             </span>
           </h1>
           <p className="mt-4 text-base text-slate-600 sm:text-lg max-w-xl mx-auto leading-relaxed">
@@ -108,12 +108,12 @@ export default function LoginGatewayPage() {
 
         <p className="mt-12 text-xs text-slate-400 text-center max-w-md">
           Authorized personnel only. By accessing this portal you agree to the
-          terms and conditions of {process.env.NEXT_PUBLIC_SCHOOL_NAME ?? "School"} Educational Institute.
+          terms and conditions of Gifted Scholars Academy and Islamiyya.
         </p>
       </div>
 
       <footer className="relative z-10 border-t border-slate-200/60 px-6 py-4 text-center text-xs text-slate-400">
-        &copy; {new Date().getFullYear()} {process.env.NEXT_PUBLIC_SCHOOL_NAME ?? "School"} Educational Institute. All rights
+        &copy; {new Date().getFullYear()} Gifted Scholars Academy and Islamiyya. All rights
         reserved.
       </footer>
     </main>

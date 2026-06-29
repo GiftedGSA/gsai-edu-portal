@@ -41,10 +41,12 @@ export const sessionUpdateSchema = z.object({
 export const termSchema = z.object({
   name: z.string().min(1, "Term name required"),
   sessionId: z.number().int().positive("Session ID must be a positive integer"),
+  nextTermBegins: z.string().nullable().optional(),
 })
 
 export const termUpdateSchema = z.object({
   name: z.string().min(1).optional(),
+  nextTermBegins: z.string().nullable().optional(),
 })
 
 export const classSchema = z.object({

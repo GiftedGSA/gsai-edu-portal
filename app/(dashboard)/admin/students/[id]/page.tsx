@@ -10,6 +10,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Pencil } from "lucide-react"
+import { ExportCsv } from "@/components/shared/export-csv"
 
 export default async function StudentViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -56,9 +57,22 @@ export default async function StudentViewPage({ params }: { params: Promise<{ id
   const daysPresent = attendanceRecords.filter((r) => r.status === "present").length
   const attendancePct = totalSessions > 0 ? Math.round((daysPresent / totalSessions) * 100) : 0
 
+  const scoreCsvData = Array.from(scoreMap.values()).map(({ subjectName, totalScore, hasScore }) => ({
+    subject: subjectName,
+    score: hasScore ? String(totalScore) : "-",
+  }))
+
   return (
     <div>
       <PageHeader title={`${student.firstName} ${student.lastName}`} description={`Admission No: ${student.admissionNo}`}>
+        <ExportCsv
+          data={scoreCsvData}
+          columns={[
+            { key: "subject", label: "Subject" },
+            { key: "score", label: `Score (${latestTerm?.name ?? ""})` },
+          ]}
+          filename={`${student.admissionNo}-scores`}
+        />
         <Link href={`/admin/students/${id}/edit`}><Button size="sm"><Pencil className="size-4" /> Edit</Button></Link>
       </PageHeader>
 

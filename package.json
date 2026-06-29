@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:migrate:prod": "NODE_ENV=production npx drizzle-kit migrate"
+    "db:migrate:prod": "NODE_ENV=production npx drizzle-kit migrate",
+    "db:seed": "node scripts/seed.js",
+    "db:empty": "node scripts/empty.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -42,6 +44,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",
+    "tsx": "^4.22.4",
     "typescript": "^5"
   }
 }

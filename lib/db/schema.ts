@@ -52,6 +52,7 @@ export const term = pgTable("term", {
   sessionId: integer("session_id")
     .references(() => session.id, { onDelete: "cascade" })
     .notNull(),
+  nextTermBegins: date("next_term_begins"),
 });
 
 export const schoolClass = pgTable("class", {

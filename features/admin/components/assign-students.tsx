@@ -59,7 +59,7 @@ export function AssignStudentsToClasses({ classes, students, sessions, onAssignS
     } catch (err) { console.error(err); toast.error("Failed to load enrolled students") }
   }
 
-  useEffect(() => { loadEnrolled() }, [classId, sessionId])
+  useEffect(() => { loadEnrolled(); setEnPage(0) }, [classId, sessionId])
 
   async function handleAssign() {
     if (!classId || !sessionId || selectedStudentIds.length === 0) return
@@ -84,6 +84,10 @@ export function AssignStudentsToClasses({ classes, students, sessions, onAssignS
   const avPageSize = 20
   const avTotalPages = Math.max(1, Math.ceil(availableStudents.length / avPageSize))
   const paginatedAvailable = availableStudents.slice(avPage * avPageSize, (avPage + 1) * avPageSize)
+  const [enPage, setEnPage] = useState(0)
+  const enPageSize = 20
+  const enTotalPages = Math.max(1, Math.ceil(enrolled.length / enPageSize))
+  const paginatedEnrolled = enrolled.slice(enPage * enPageSize, (enPage + 1) * enPageSize)
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -154,13 +158,23 @@ export function AssignStudentsToClasses({ classes, students, sessions, onAssignS
         <CardContent>
           {enrolled.length === 0 && <p className="text-sm text-muted-foreground">No students enrolled yet</p>}
           <div className="space-y-2">
-            {enrolled.map((e) => (
+            {paginatedEnrolled.map((e) => (
               <div key={e.studentId} className="flex items-center justify-between rounded-md border px-3 py-2">
                 <span className="text-sm">{e.student?.firstName} {e.student?.lastName}</span>
                 <Button variant="ghost" size="icon-xs" onClick={() => handleRemove(e.studentId)}><X className="size-3 text-destructive" /></Button>
               </div>
             ))}
           </div>
+          {enrolled.length > enPageSize && (
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-muted-foreground">{enrolled.length} students</span>
+              <div className="flex gap-1">
+                <Button variant="outline" size="xs" disabled={enPage === 0} onClick={() => setEnPage(p => p - 1)}>Prev</Button>
+                <span className="flex items-center px-2 text-xs text-muted-foreground">{enPage + 1} / {enTotalPages}</span>
+                <Button variant="outline" size="xs" disabled={enPage >= enTotalPages - 1} onClick={() => setEnPage(p => p + 1)}>Next</Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
