@@ -1,7 +1,9 @@
 import {
   pgTable,
   serial,
+  uuid,
   text,
+  varchar,
   timestamp,
   date,
   integer,
@@ -150,6 +152,123 @@ export const studentClass = pgTable(
   },
   (table) => [unique().on(table.studentId, table.sessionId)]
 );
+
+export const genderEnum = pgEnum("gender", ["male", "female"]);
+
+export const relationshipEnum = pgEnum("relationship", [
+  "father",
+  "mother",
+  "guardian",
+  "other",
+]);
+
+export const applicationStatusEnum = pgEnum("application_status", [
+  "pending",
+  "accepted",
+  "rejected",
+]);
+
+export const applications = pgTable("applications", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  firstName: varchar("first_name", { length: 100 }).notNull(),
+  lastName: varchar("last_name", { length: 100 }).notNull(),
+  middleName: varchar("middle_name", { length: 100 }),
+
+  gender: genderEnum("gender").notNull(),
+
+  dateOfBirth: date("date_of_birth").notNull(),
+
+  nationality: varchar("nationality", { length: 100 }).notNull(),
+
+  stateOfOrigin: varchar("state_of_origin", {
+    length: 100,
+  }).notNull(),
+
+  localGovernmentArea: varchar("local_government_area", {
+    length: 100,
+  }).notNull(),
+
+  parentFullName: varchar("parent_full_name", {
+    length: 200,
+  }).notNull(),
+
+  relationship: relationshipEnum("relationship").notNull(),
+
+  occupation: varchar("occupation", {
+    length: 150,
+  }).notNull(),
+
+  email: varchar("email", {
+    length: 255,
+  }).notNull(),
+
+  phoneNumber: varchar("phone_number", {
+    length: 30,
+  }).notNull(),
+
+  alternativePhoneNumber: varchar("alternative_phone_number", {
+    length: 30,
+  }),
+
+  residentialAddress: text("residential_address").notNull(),
+
+  classApplyingFor: varchar("class_applying_for", {
+    length: 50,
+  }).notNull(),
+
+  programType: varchar("program_type", {
+    length: 50,
+  }).notNull(),
+
+  previousSchoolAttended: varchar("previous_school_attended", {
+    length: 255,
+  }),
+
+  lastClassCompleted: varchar("last_class_completed", {
+    length: 100,
+  }),
+
+  reasonForTransfer: text("reason_for_transfer"),
+
+  bloodGroup: varchar("blood_group", {
+    length: 10,
+  }),
+
+  genotype: varchar("genotype", {
+    length: 10,
+  }),
+
+  medicalConditions: text("medical_conditions"),
+
+  disabilities: text("disabilities"),
+
+  passportPhotographUrl: text("passport_photograph_url").notNull(),
+
+  birthCertificateUrl: text("birth_certificate_url").notNull(),
+
+  reportCardUrl: text("report_card_url"),
+
+  medicalCertificateUrl: text("medical_certificate_url"),
+
+  status: applicationStatusEnum("status").default("pending").notNull(),
+
+  reviewedBy: uuid("reviewed_by"),
+
+  reviewNotes: text("review_notes"),
+
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  })
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  })
+    .defaultNow()
+    .notNull(),
+});
 
 export const resultStatusEnum = pgEnum("result_status", [
   "draft",

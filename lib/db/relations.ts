@@ -172,3 +172,5 @@ export const studentClassRelations = relations(studentClass, ({ one }) => ({
     references: [session.id],
   }),
 }));
+
+

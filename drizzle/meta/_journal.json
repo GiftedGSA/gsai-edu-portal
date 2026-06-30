@@ -43,6 +43,13 @@
       "when": 1782769020474,
       "tag": "0005_outgoing_tana_nile",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782839380641,
+      "tag": "0006_good_red_wolf",
+      "breakpoints": true
     }
   ]
 }
