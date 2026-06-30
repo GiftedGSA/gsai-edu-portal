@@ -21,6 +21,7 @@ import {
   Sun,
   Moon,
   ArrowUp,
+  FileText,
   type LucideIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -53,6 +54,7 @@ const roleNav: Record<string, NavItem[]> = {
     { label: "Score Setup", href: "/admin/score-setup", icon: FileSpreadsheet },
     { label: "Promotion", href: "/admin/promotion", icon: ArrowUp },
     { label: "Results", href: "/admin/results", icon: Trophy },
+    { label: "Applications", href: "/admin/applications", icon: FileText },
     { label: "Password Reset", href: "/admin/password-reset", icon: Key },
   ],
   teacher: [
