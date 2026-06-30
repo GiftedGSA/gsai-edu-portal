@@ -2,12 +2,13 @@
 
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
-import { getFullBackup } from "@/server/admin/backup"
 
 export function DownloadBackup() {
   async function handleBackup() {
     try {
-      const backup = await getFullBackup()
+      const res = await fetch("/api/backup")
+      if (!res.ok) throw new Error("Backup failed")
+      const backup = await res.json()
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" })
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
