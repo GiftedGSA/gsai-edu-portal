@@ -94,7 +94,7 @@ export function ScoreSetupManager({ classSubjects, onAddColumn, onDeleteColumn, 
               <SelectPopup>{filteredClassSubjects.map((cs) => (<SelectItem key={cs.id} value={cs.id.toString()}>{cs.class?.name} - {cs.subject?.name}</SelectItem>))}</SelectPopup>
             </Select>
           </div>
-          {csId > 0 && <div className="flex gap-2"><Input placeholder="Column name (e.g. CA1)" value={newColName} onChange={(e) => setNewColName(e.target.value)} className="flex-1" /><Input placeholder="Max" type="number" value={newColMax} onChange={(e) => setNewColMax(e.target.value)} className="w-20" /><Button onClick={handleAddColumn} size="icon-xs"><Plus className="size-3" /></Button></div>}
+          {csId > 0 && <div className="flex flex-wrap gap-2"><Input placeholder="Column name (e.g. CA1)" value={newColName} onChange={(e) => setNewColName(e.target.value)} className="min-w-[140px] flex-1" /><Input placeholder="Max" type="number" value={newColMax} onChange={(e) => setNewColMax(e.target.value)} className="w-16 sm:w-20" /><Button onClick={handleAddColumn} size="icon-xs" className="shrink-0"><Plus className="size-3" /></Button></div>}
         </CardContent>
       </Card>
       <Card>

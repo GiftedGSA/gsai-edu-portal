@@ -11,7 +11,7 @@ function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex h-10 items-center gap-0 border-b border-border",
+        "inline-flex h-10 max-w-full items-center gap-0 overflow-x-auto border-b border-border",
         className
       )}
       {...props}

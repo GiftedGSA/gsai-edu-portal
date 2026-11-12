@@ -151,7 +151,7 @@ export default async function StudentViewPage({ params }: { params: Promise<{ id
           <CardHeader><CardTitle>Attendance Summary</CardTitle></CardHeader>
           <CardContent>
             {totalSessions > 0 ? (
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <span className="text-xs text-muted-foreground">Total Sessions</span>
                   <p className="text-lg font-semibold">{totalSessions}</p>

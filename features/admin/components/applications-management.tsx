@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { DataTable } from "@/components/shared/data-table"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogPopup, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { type ColumnDef } from "@tanstack/react-table"
 import { Eye, Loader2 } from "lucide-react"
 import { toast } from "sonner"
@@ -204,7 +203,7 @@ export function ApplicationsManagement({
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                   <div>
                     <span className="text-muted-foreground block text-xs">Gender</span>
                     <span className="capitalize">{selectedApp.gender}</span>
@@ -238,7 +237,7 @@ export function ApplicationsManagement({
 
                 <div>
                   <span className="text-xs font-semibold">Parent/Guardian</span>
-                  <div className="grid grid-cols-2 gap-4 text-sm mt-1">
+                  <div className="grid grid-cols-1 gap-4 text-sm mt-1 sm:grid-cols-2">
                     <div>
                       <span className="text-muted-foreground block text-xs">Full Name</span>
                       <span>{selectedApp.parentFullName}</span>
@@ -271,7 +270,7 @@ export function ApplicationsManagement({
                 {selectedApp.previousSchoolAttended && (
                   <div>
                     <span className="text-xs font-semibold">Previous School</span>
-                    <div className="grid grid-cols-2 gap-4 text-sm mt-1">
+                    <div className="grid grid-cols-1 gap-4 text-sm mt-1 sm:grid-cols-2">
                       <div>
                         <span className="text-muted-foreground block text-xs">School</span>
                         <span>{selectedApp.previousSchoolAttended}</span>
@@ -295,7 +294,7 @@ export function ApplicationsManagement({
                 {(selectedApp.bloodGroup || selectedApp.genotype || selectedApp.medicalConditions || selectedApp.disabilities) && (
                   <div>
                     <span className="text-xs font-semibold">Medical Info</span>
-                    <div className="grid grid-cols-2 gap-4 text-sm mt-1">
+                    <div className="grid grid-cols-1 gap-4 text-sm mt-1 sm:grid-cols-2">
                       {selectedApp.bloodGroup && (
                         <div>
                           <span className="text-muted-foreground block text-xs">Blood Group</span>
@@ -375,7 +374,7 @@ export function ApplicationsManagement({
 
                 <div>
                   <Label>Review Notes</Label>
-                  <Input
+                  <Textarea
                     value={reviewNotes}
                     onChange={(e) => setReviewNotes(e.target.value)}
                     placeholder="Add notes for this decision..."

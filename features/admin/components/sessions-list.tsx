@@ -34,7 +34,7 @@ export function SessionsList({ sessions, onSetActive, onDelete }: SessionsListPr
         <div className="space-y-3">
           {sessions.length === 0 && <p className="text-sm text-muted-foreground">No sessions created yet.</p>}
           {sessions.map((s) => (
-            <div key={s.id} className="flex items-center justify-between rounded-md border border-border px-4 py-3">
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-4 py-3">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">{s.name}</span>

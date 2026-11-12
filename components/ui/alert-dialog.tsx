@@ -29,7 +29,7 @@ function AlertDialogPopup({ className, children, ...props }: AlertDialogPrimitiv
       <AlertDialogBackdrop />
       <AlertDialogPrimitive.Popup
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 bg-card p-6 text-card-foreground shadow-lg ring-1 ring-foreground/5 data-[ending-style]:fade-out data-[starting-style]:fade-in data-[ending-style]:scale-95 data-[starting-style]:scale-95 data-[ending-style]:duration-150 data-[starting-style]:duration-300",
+          "fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 bg-card p-4 text-card-foreground shadow-lg ring-1 ring-foreground/5 sm:p-6 data-[ending-style]:fade-out data-[starting-style]:fade-in data-[ending-style]:scale-95 data-[starting-style]:scale-95 data-[ending-style]:duration-150 data-[starting-style]:duration-300",
           className
         )}
         {...props}

@@ -8,7 +8,7 @@ import { Select, SelectTrigger, SelectValue, SelectPopup, SelectItem } from "@/c
 import { Badge } from "@/components/ui/badge"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { toast } from "sonner"
-import { ArrowRight, Check, X, GraduationCap } from "lucide-react"
+import { ArrowRight, Check, GraduationCap } from "lucide-react"
 
 type SessionInfo = { id: number; name: string; isActive: boolean | null }
 type ClassProgression = {
@@ -168,17 +168,19 @@ export function PromotionManager({
               <div className="space-y-3">
                 {filteredProgressions.map((p) => (
                   <div key={p.currentId} className="border border-border rounded-md">
-                    <div className="flex items-center justify-between px-3 py-2">
-                      <div className="flex items-center gap-3">
+                    <div className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span className="text-sm font-medium">{p.currentName}</span>
-                        <ArrowRight className="size-3 text-muted-foreground" />
-                        {p.nextName ? (
-                          <Badge variant="outline">{p.nextName}</Badge>
-                        ) : (
-                          <Badge variant="secondary">Manual pick</Badge>
-                        )}
-                        <span className="text-xs text-muted-foreground">
-                          ({p.studentCount} student{p.studentCount !== 1 ? "s" : ""})
+                        <span className="flex items-center gap-3">
+                          <ArrowRight className="size-3 text-muted-foreground" />
+                          {p.nextName ? (
+                            <Badge variant="outline">{p.nextName}</Badge>
+                          ) : (
+                            <Badge variant="secondary">Manual pick</Badge>
+                          )}
+                          <span className="text-xs text-muted-foreground">
+                            ({p.studentCount} student{p.studentCount !== 1 ? "s" : ""})
+                          </span>
                         </span>
                       </div>
                       <Button
@@ -186,6 +188,7 @@ export function PromotionManager({
                         variant="outline"
                         onClick={() => handleLoadStudents(p.currentId)}
                         disabled={loading}
+                        className="w-full shrink-0 sm:w-auto"
                       >
                         <GraduationCap className="size-3 mr-1" />
                         {expandedClass === p.currentId ? "Refresh" : "Select Students"}
@@ -243,11 +246,11 @@ export function PromotionManager({
                               </Table>
                             </div>
 
-                            <div className="flex items-center justify-between pt-1">
-                              <div className="flex items-center gap-2">
+                            <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-xs text-muted-foreground">Promote to:</span>
                                 <Select value={targetClassId} onValueChange={(v) => setTargetClassId(v ?? "")}>
-                                  <SelectTrigger className="h-8 w-40">
+                                  <SelectTrigger className="h-8 w-full sm:w-40">
                                     <SelectValue placeholder="Target class...">
                                       {(value) => targetClasses.find(t => t.id.toString() === value)?.name ?? value}
                                     </SelectValue>
@@ -263,6 +266,7 @@ export function PromotionManager({
                                 size="sm"
                                 onClick={handlePromote}
                                 disabled={selected.size === 0 || !targetClassId || promoting}
+                                className="w-full sm:w-auto"
                               >
                                 {promoting ? "Promoting..." : `Promote ${selected.size} Student${selected.size !== 1 ? "s" : ""}`}
                               </Button>

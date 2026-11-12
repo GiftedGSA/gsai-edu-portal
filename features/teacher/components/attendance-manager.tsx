@@ -104,9 +104,9 @@ export function AttendanceManager({ classes, terms, activeSessionId, onGetStuden
       <Card>
         <CardHeader><CardTitle>Select Class & Date</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex gap-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
             <Select value={selectedClassId} onValueChange={(v) => setSelectedClassId(v ?? "")}>
-              <SelectTrigger className="w-64">
+              <SelectTrigger className="w-full lg:w-64">
                 <SelectValue placeholder="Select class...">
                   {(value) => classes.find(c => c.id.toString() === value)?.name ?? value}
                 </SelectValue>
@@ -114,15 +114,15 @@ export function AttendanceManager({ classes, terms, activeSessionId, onGetStuden
               <SelectPopup>{classes.map(c => <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>)}</SelectPopup>
             </Select>
             <Select value={selectedTermId} onValueChange={(v) => setSelectedTermId(v ?? "")}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-full lg:w-48">
                 <SelectValue placeholder="Select term...">
                   {(value) => terms.find(t => t.id.toString() === value)?.name ?? value}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup>{terms.map(t => <SelectItem key={t.id} value={t.id.toString()}>{t.name}</SelectItem>)}</SelectPopup>
             </Select>
-            <Input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-48" />
-            <Button onClick={loadStudents}>Load Students</Button>
+            <Input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full lg:w-48" />
+            <Button onClick={loadStudents} className="w-full lg:w-auto">Load Students</Button>
           </div>
         </CardContent>
       </Card>
@@ -132,9 +132,9 @@ export function AttendanceManager({ classes, terms, activeSessionId, onGetStuden
           <CardContent>
             <Table>
               <TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
-              <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell>{s.name}</TableCell><TableCell><div className="flex gap-1">{STATUS_OPTIONS.map(status => (<Button key={status} variant={s.status === status ? "default" : "outline"} size="xs" onClick={() => updateStatus(s.id, status)}>{status.charAt(0).toUpperCase() + status.slice(1)}</Button>))}</div></TableCell></TableRow>))}</TableBody>
+              <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell className="whitespace-nowrap">{s.name}</TableCell><TableCell><div className="flex flex-wrap gap-1.5">{STATUS_OPTIONS.map(status => (<Button key={status} variant={s.status === status ? "default" : "outline"} size="sm" onClick={() => updateStatus(s.id, status)}>{status.charAt(0).toUpperCase() + status.slice(1)}</Button>))}</div></TableCell></TableRow>))}</TableBody>
             </Table>
-            <Button className="mt-4" onClick={handleSave}>Save Attendance</Button>
+            <Button className="mt-4 w-full sm:w-auto" onClick={handleSave}>Save Attendance</Button>
           </CardContent>
         </Card>
       )}

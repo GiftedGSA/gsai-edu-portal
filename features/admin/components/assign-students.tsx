@@ -94,7 +94,7 @@ export function AssignStudentsToClasses({ classes, students, sessions, onAssignS
       <Card>
         <CardHeader><CardTitle>Assign Students to Class</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Select value={selectedSessionId} onValueChange={(v) => { setSelectedSessionId(v ?? ""); setEnrolled([]) }}>
               <SelectTrigger>
                 <SelectValue placeholder="Select session...">

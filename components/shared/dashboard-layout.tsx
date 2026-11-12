@@ -90,6 +90,7 @@ export function DashboardLayout({ children, role, name }: DashboardLayoutProps) 
   }, [darkMode])
 
   const navItems = roleNav[role] || []
+  const activeLabel = navItems.find((item) => item.href === pathname)?.label
 
   return (
     <div className="flex min-h-screen">
@@ -185,6 +186,9 @@ export function DashboardLayout({ children, role, name }: DashboardLayoutProps) 
           >
             <Menu className="size-4" />
           </Button>
+          {activeLabel && (
+            <span className="truncate text-sm font-medium lg:hidden">{activeLabel}</span>
+          )}
           <div className="flex-1" />
           <span className="text-xs text-muted-foreground">{name}</span>
         </header>
