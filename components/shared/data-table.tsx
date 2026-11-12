@@ -126,7 +126,7 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
-      <div className="mt-4 flex items-center justify-between">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           Page {table.getState().pagination.pageIndex + 1} of{" "}
           {table.getPageCount()}
@@ -134,7 +134,8 @@ export function DataTable<TData, TValue>({
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            size="xs"
+            size="sm"
+            className="h-8 w-9 p-0"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
@@ -142,7 +143,8 @@ export function DataTable<TData, TValue>({
           </Button>
           <Button
             variant="outline"
-            size="xs"
+            size="sm"
+            className="h-8 w-9 p-0"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >

@@ -101,9 +101,9 @@ export function ReportCard({
 
   return (
     <>
-      <div className="flex items-center justify-between no-print mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 no-print mb-4">
         <h1 className="text-2xl font-semibold">Report Card</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={handlePrint}>
             <Printer className="size-3 mr-1" /> Print
           </Button>
@@ -117,8 +117,9 @@ export function ReportCard({
         <SchoolHeader term={report.term?.name ?? ""} session={report.term?.session?.name ?? ""} />
 
         {/* Student Information */}
-        <table className="w-full border border-black mb-4">
-          <tbody>
+        <div className="overflow-x-auto mb-4">
+          <table className="w-full min-w-[480px] border border-black">
+            <tbody>
             <tr>
               <td className="border border-black px-3 py-1.5 w-1/4 font-semibold text-xs text-black">Name:</td>
               <td className="border border-black px-3 py-1.5 w-1/4 text-xs text-black">
@@ -144,10 +145,12 @@ export function ReportCard({
               <td className="border border-black px-3 py-1.5 text-xs text-black" colSpan={3}>{classTeacherName || "—"}</td>
             </tr>
           </tbody>
-        </table>
+          </table>
+        </div>
 
         {/* Subject Scores Table */}
-        <table className="w-full border border-black mb-4">
+        <div className="overflow-x-auto mb-4">
+          <table className="w-full min-w-[560px] border border-black">
           <thead>
             <tr className="bg-gray-100">
               <th className="border border-black px-2 py-1.5 text-left text-[10px] font-semibold text-black">Subject</th>
@@ -189,7 +192,8 @@ export function ReportCard({
               )
             })}
           </tbody>
-        </table>
+          </table>
+        </div>
 
         {/* Key / Grading */}
         <div className="mb-4">

@@ -7,8 +7,8 @@ import { DataTable } from "@/components/shared/data-table"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogPopup, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { type ColumnDef } from "@tanstack/react-table"
 import { Eye, Loader2 } from "lucide-react"
@@ -230,7 +230,7 @@ export function ResultsApproval({ pendingResults, approvedResults, onApprove, on
                 </div>
                 <div>
                   <Label>Admin Comment</Label>
-                  <Input value={adminComment} onChange={(e) => setAdminComment(e.target.value)} placeholder="Add approval comment..." />
+                  <Textarea value={adminComment} onChange={(e) => setAdminComment(e.target.value)} placeholder="Add approval comment..." />
                 </div>
               </div>
               <DialogFooter>

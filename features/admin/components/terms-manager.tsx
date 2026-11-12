@@ -111,7 +111,7 @@ export function TermsManager({ sessions, onCreateTerm, onDeleteTerm, onUpdateTer
                       <div className="flex flex-col gap-0.5">
                         <span className="text-sm">{t.name}</span>
                         {editingTermId === t.id ? (
-                          <div className="flex items-center gap-1">
+                          <div className="flex flex-wrap items-center gap-1">
                             <input
                               type="date"
                               value={editDate}

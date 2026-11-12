@@ -124,8 +124,8 @@ export function ScoresManager({ subjects, terms, onGetClassSubject, onGetClassSt
       <Card>
         <CardHeader><CardTitle>Select Subject & Term</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex gap-4">
-            <div>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+            <div className="w-full lg:w-64">
               <input
                 type="text"
                 placeholder="Search subjects..."
@@ -134,7 +134,7 @@ export function ScoresManager({ subjects, terms, onGetClassSubject, onGetClassSt
                 className="mb-1 w-full rounded-none border border-transparent border-b-input bg-transparent px-0 py-1 text-sm outline-none focus-visible:border-b-ring"
               />
               <Select value={selectedSubjId} onValueChange={(v) => { setSelectedSubjId(v ?? ""); setSelectedTermId("") }}>
-                <SelectTrigger className="w-64">
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select subject...">
                     {(value) => filteredSubjects.find(s => s.id.toString() === value) ? `${filteredSubjects.find(s => s.id.toString() === value)?.class?.name} - ${filteredSubjects.find(s => s.id.toString() === value)?.subject?.name}` : value}
                   </SelectValue>
@@ -143,7 +143,7 @@ export function ScoresManager({ subjects, terms, onGetClassSubject, onGetClassSt
               </Select>
             </div>
             <Select value={selectedTermId} onValueChange={(v) => setSelectedTermId(v ?? "")}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-full lg:w-48">
                 <SelectValue placeholder="Select term...">
                   {(value) => terms.find(t => t.id.toString() === value)?.name ?? value}
                 </SelectValue>
@@ -158,10 +158,10 @@ export function ScoresManager({ subjects, terms, onGetClassSubject, onGetClassSt
           <CardHeader><CardTitle>Score Entry</CardTitle><p className="text-xs text-muted-foreground">Total obtainable: {scoreSetup.reduce((s, c) => s + c.maxScore, 0)}</p></CardHeader>
           <CardContent>
             <Table>
-              <TableHeader><TableRow><TableHead>Student</TableHead>{scoreSetup.map(col => (<TableHead key={col.id}>{col.columnName}<span className="ml-1 text-xs text-muted-foreground">({col.maxScore})</span></TableHead>))}<TableHead className="text-center font-medium">Total</TableHead></TableRow></TableHeader>
-              <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell className="font-medium">{s.name}</TableCell>{scoreSetup.map(col => (<TableCell key={col.id}><Input type="number" className="h-8 w-20" min={0} max={col.maxScore} value={scores[s.id]?.[col.id] ?? ""} onChange={e => updateCell(s.id, col.id, e.target.value)} /></TableCell>))}<TableCell className="text-center font-semibold">{getStudentTotal(s.id)}</TableCell></TableRow>))}</TableBody>
+              <TableHeader><TableRow><TableHead className="sticky left-0 z-10 whitespace-nowrap bg-card">Student</TableHead>{scoreSetup.map(col => (<TableHead key={col.id} className="whitespace-nowrap">{col.columnName}<span className="ml-1 text-xs text-muted-foreground">({col.maxScore})</span></TableHead>))}<TableHead className="text-center font-medium whitespace-nowrap">Total</TableHead></TableRow></TableHeader>
+              <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell className="sticky left-0 z-10 bg-card font-medium whitespace-nowrap">{s.name}</TableCell>{scoreSetup.map(col => (<TableCell key={col.id}><Input type="number" inputMode="numeric" className="h-10 w-20 max-w-20" min={0} max={col.maxScore} value={scores[s.id]?.[col.id] ?? ""} onChange={e => updateCell(s.id, col.id, e.target.value)} /></TableCell>))}<TableCell className="text-center font-semibold">{getStudentTotal(s.id)}</TableCell></TableRow>))}</TableBody>
             </Table>
-            <Button className="mt-4" onClick={handleSave}>Save Scores</Button>
+            <Button className="mt-4 w-full sm:w-auto" onClick={handleSave}>Save Scores</Button>
           </CardContent>
         </Card>
       )}

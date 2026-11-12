@@ -46,12 +46,12 @@ export function SubjectsManager({ subjects, onCreate, onEdit, onDelete }: Subjec
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-1">
         <CardHeader><CardTitle>Create Subject</CardTitle></CardHeader>
-        <CardContent><div className="flex gap-2"><Input placeholder="Subject name" value={newName} onChange={(e) => setNewName(e.target.value)} /><Button onClick={handleCreate} size="sm">Add</Button></div></CardContent>
+        <CardContent><div className="flex gap-2"><Input placeholder="Subject name" value={newName} onChange={(e) => setNewName(e.target.value)} className="min-w-0 flex-1" /><Button onClick={handleCreate} size="sm" className="shrink-0">Add</Button></div></CardContent>
       </Card>
       <div className="lg:col-span-2"><DataTable columns={columns} data={subjects} searchKey="name" searchPlaceholder="Search subjects..." /></div>
       {editingId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setEditingId(null)}>
-          <Card className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+          <Card className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <CardHeader><CardTitle>Edit Subject</CardTitle></CardHeader>
             <CardContent>
               <div className="space-y-4">

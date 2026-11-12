@@ -128,12 +128,12 @@ export function ScoreSheet({
           <CardTitle>Select Class & Term</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-4 items-end">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
             <Select
               value={selectedClassId}
               onValueChange={(v) => setSelectedClassId(v ?? "")}
             >
-              <SelectTrigger className="w-64">
+              <SelectTrigger className="w-full lg:w-64">
                 <SelectValue placeholder="Select class...">
                   {(value) => classes.find((c) => c.id.toString() === value)?.name ?? value}
                 </SelectValue>
@@ -150,7 +150,7 @@ export function ScoreSheet({
               value={selectedTermId}
               onValueChange={(v) => setSelectedTermId(v ?? "")}
             >
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-full lg:w-48">
                 <SelectValue placeholder="Select term...">
                   {(value) => terms.find((t) => t.id.toString() === value)?.name ?? value}
                 </SelectValue>
@@ -163,7 +163,7 @@ export function ScoreSheet({
                 ))}
               </SelectPopup>
             </Select>
-            <Button onClick={loadScoreSheet} disabled={loading}>
+            <Button onClick={loadScoreSheet} disabled={loading} className="w-full lg:w-auto">
               {loading ? "Loading..." : "Load Score Sheet"}
             </Button>
           </div>
@@ -172,9 +172,9 @@ export function ScoreSheet({
 
       {data && data.students.length > 0 && (
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle>Score Sheet</CardTitle>
-            <Button variant="outline" size="sm" onClick={handleExportCSV}>
+            <Button variant="outline" size="sm" onClick={handleExportCSV} className="w-full sm:w-auto">
               <Download className="size-4 mr-2" />
               Export CSV
             </Button>

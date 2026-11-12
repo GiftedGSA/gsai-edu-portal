@@ -1,0 +1,18 @@
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
+
+function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      data-slot="textarea"
+      className={cn(
+        "flex min-h-16 w-full field-sizing-content border border-transparent border-b-input bg-transparent py-1 text-base transition-[color,border-color] outline-none placeholder:text-muted-foreground focus-visible:border-b-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:aria-invalid:border-b-destructive/50",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export { Textarea }

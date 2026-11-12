@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectTrigger, SelectValue, SelectPopup, SelectItem } from "@/components/ui/select"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { ResultStatusBadge } from "@/components/shared/result-status-badge"
@@ -131,9 +132,9 @@ export function TeacherResultsManager({ classes, terms, onGetStudents, onGetResu
       <Card>
         <CardHeader><CardTitle>Select Class & Term</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex gap-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
             <Select value={selectedClassId} onValueChange={(v) => setSelectedClassId(v ?? "")}>
-              <SelectTrigger className="w-64">
+              <SelectTrigger className="w-full lg:w-64">
                 <SelectValue placeholder="Select class...">
                   {(value) => classes.find(c => c.id.toString() === value)?.name ?? value}
                 </SelectValue>
@@ -141,14 +142,14 @@ export function TeacherResultsManager({ classes, terms, onGetStudents, onGetResu
               <SelectPopup>{classes.map(c => <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>)}</SelectPopup>
             </Select>
             <Select value={selectedTermId} onValueChange={(v) => setSelectedTermId(v ?? "")}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-full lg:w-48">
                 <SelectValue placeholder="Select term...">
                   {(value) => terms.find(t => t.id.toString() === value)?.name ?? value}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup>{terms.map(t => <SelectItem key={t.id} value={t.id.toString()}>{t.name}</SelectItem>)}</SelectPopup>
             </Select>
-            <Button onClick={loadStudents}>Load Students</Button>
+            <Button onClick={loadStudents} className="w-full lg:w-auto">Load Students</Button>
           </div>
         </CardContent>
       </Card>
@@ -156,7 +157,7 @@ export function TeacherResultsManager({ classes, terms, onGetStudents, onGetResu
         <Card>
           <CardHeader>
             <CardTitle>Students</CardTitle>
-            <div className="flex items-center gap-2"><span className="text-xs text-muted-foreground">Default comment:</span><Input value={comment} onChange={e => setComment(e.target.value)} placeholder="Enter class comment..." className="max-w-md" /></div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center"><span className="text-xs text-muted-foreground shrink-0">Default comment:</span><Input value={comment} onChange={e => setComment(e.target.value)} placeholder="Enter class comment..." className="w-full sm:max-w-md" /></div>
           </CardHeader>
           <CardContent>
             <Table>
@@ -228,7 +229,7 @@ export function TeacherResultsManager({ classes, terms, onGetStudents, onGetResu
                                 </div>
                                 <div>
                                   <label className="text-sm font-medium">Teacher Comment</label>
-                                  <Input value={studentComment} onChange={e => setStudentComment(e.target.value)} placeholder="Enter comment..." />
+                                  <Textarea value={studentComment} onChange={e => setStudentComment(e.target.value)} placeholder="Enter comment..." />
                                 </div>
                               </div>
                             ) : null}

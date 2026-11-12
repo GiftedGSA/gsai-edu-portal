@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:migrate:prod": "NODE_ENV=production npx drizzle-kit migrate",
     "db:seed": "node scripts/seed.js",
+    "db:seed-jss3": "node scripts/seed-jss3-scores.js",
     "db:empty": "node scripts/empty.js"
   },
   "dependencies": {
