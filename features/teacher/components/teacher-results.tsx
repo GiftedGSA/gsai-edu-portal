@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectTrigger, SelectValue, SelectPopup, SelectItem } from "@/components/ui/select"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
+import { SubjectScoreTable } from "@/components/shared/subject-score-table"
 import { ResultStatusBadge } from "@/components/shared/result-status-badge"
 import { toast } from "sonner"
 import { Dialog, DialogTrigger, DialogPopup, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
@@ -127,6 +128,61 @@ export function TeacherResultsManager({ classes, terms, onGetStudents, onGetResu
     return status === "none" || status === "draft"
   }
 
+  function renderActions(s: { id: number; name: string; status: string }) {
+    if (!canSubmit(s.status)) {
+      return (
+        <Button variant="outline" size="xs" disabled>
+          {s.status === "teacher_submitted" ? "Awaiting Approval" : "Approved"}
+        </Button>
+      )
+    }
+    return (
+      <Dialog onOpenChange={(open) => { if (!open) { setScoreSummary(null); setLoadError(null) } }}>
+        <DialogTrigger render={<span />} nativeButton={false}>
+          <Button variant="outline" size="xs" onClick={() => handleOpenDialog(s.id)}>
+            {s.status === "draft" ? "Resubmit" : "Submit Result"}
+          </Button>
+        </DialogTrigger>
+        <DialogPopup>
+          <DialogHeader><DialogTitle>Submit Result</DialogTitle><DialogDescription>{s.name}</DialogDescription></DialogHeader>
+          <div className="space-y-4">
+            {loadingScores ? (
+              <div className="flex items-center justify-center py-8"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
+            ) : loadError ? (
+              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">{loadError}</div>
+            ) : scoreSummary ? (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-sm font-semibold mb-2">Subject Scores</h4>
+                  <SubjectScoreTable subjects={scoreSummary.subjects} />
+                </div>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <div className="bg-muted rounded-lg p-3 flex-1 min-w-[120px]">
+                    <span className="text-muted-foreground block">Total Score</span>
+                    <span className="text-lg font-bold">{scoreSummary.totalScore}/{scoreSummary.totalMax}</span>
+                  </div>
+                  <div className="bg-muted rounded-lg p-3 flex-1 min-w-[120px]">
+                    <span className="text-muted-foreground block">Average</span>
+                    <span className="text-lg font-bold">{scoreSummary.average}%</span>
+                  </div>
+                  <div className="bg-muted rounded-lg p-3 flex-1 min-w-[120px]">
+                    <span className="text-muted-foreground block">Position</span>
+                    <span className="text-lg font-bold">{scoreSummary.position}<span className="text-sm font-normal text-muted-foreground">/{scoreSummary.totalStudents}</span></span>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium">Teacher Comment</label>
+                  <Textarea value={studentComment} onChange={e => setStudentComment(e.target.value)} placeholder="Enter comment..." />
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <DialogFooter><Button onClick={() => handleSubmit(s.id)} disabled={!scoreSummary}>Submit for Approval</Button></DialogFooter>
+        </DialogPopup>
+      </Dialog>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <Card>
@@ -160,92 +216,31 @@ export function TeacherResultsManager({ classes, terms, onGetStudents, onGetResu
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center"><span className="text-xs text-muted-foreground shrink-0">Default comment:</span><Input value={comment} onChange={e => setComment(e.target.value)} placeholder="Enter class comment..." className="w-full sm:max-w-md" /></div>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
-              <TableBody>{classStudents.map(s => (
-                <TableRow key={s.id}>
-                  <TableCell>{s.name}</TableCell>
-                  <TableCell><ResultStatusBadge status={(s.status === "none" ? "draft" : s.status) as "draft" | "teacher_submitted" | "approved"} /></TableCell>
-                  <TableCell>
-                    {canSubmit(s.status) ? (
-                      <Dialog onOpenChange={(open) => { if (!open) { setScoreSummary(null); setLoadError(null) } }}>
-                        <DialogTrigger render={<span />} nativeButton={false}>
-                          <Button variant="outline" size="xs" onClick={() => handleOpenDialog(s.id)}>
-                            {s.status === "draft" ? "Resubmit" : "Submit Result"}
-                          </Button>
-                        </DialogTrigger>
-                        <DialogPopup>
-                          <DialogHeader><DialogTitle>Submit Result</DialogTitle><DialogDescription>{s.name}</DialogDescription></DialogHeader>
-                          <div className="space-y-4">
-                            {loadingScores ? (
-                              <div className="flex items-center justify-center py-8"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
-                            ) : loadError ? (
-                              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">{loadError}</div>
-                            ) : scoreSummary ? (
-                              <div className="space-y-4">
-                                <div>
-                                  <h4 className="text-sm font-semibold mb-2">Subject Scores</h4>
-                                  <Table>
-                                    <TableHeader>
-                                      <TableRow>
-                                        <TableHead>Subject</TableHead>
-                                        {scoreSummary.subjects[0]?.components.map((c, i) => (
-                                          <TableHead key={i} className="text-right">{c.column}</TableHead>
-                                        ))}
-                                        <TableHead className="text-right">Total</TableHead>
-                                        <TableHead className="text-right">Max</TableHead>
-                                      </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                      {scoreSummary.subjects.map((subj) => (
-                                        <TableRow key={subj.subjectId}>
-                                          <TableCell>{subj.subjectName}</TableCell>
-                                          {subj.components.map((c, i) => (
-                                            <TableCell key={i} className="text-right">{c.score}/{c.maxScore}</TableCell>
-                                          ))}
-                                          {subj.components.length === 0 && (
-                                            <TableCell className="text-right text-muted-foreground" colSpan={scoreSummary.subjects[0]?.components.length || 1}>—</TableCell>
-                                          )}
-                                          <TableCell className="text-right font-medium">{subj.total}</TableCell>
-                                          <TableCell className="text-right text-muted-foreground">{subj.maxTotal}</TableCell>
-                                        </TableRow>
-                                      ))}
-                                    </TableBody>
-                                  </Table>
-                                </div>
-                                <div className="flex flex-wrap gap-4 text-sm">
-                                  <div className="bg-muted rounded-lg p-3 flex-1 min-w-[120px]">
-                                    <span className="text-muted-foreground block">Total Score</span>
-                                    <span className="text-lg font-bold">{scoreSummary.totalScore}/{scoreSummary.totalMax}</span>
-                                  </div>
-                                  <div className="bg-muted rounded-lg p-3 flex-1 min-w-[120px]">
-                                    <span className="text-muted-foreground block">Average</span>
-                                    <span className="text-lg font-bold">{scoreSummary.average}%</span>
-                                  </div>
-                                  <div className="bg-muted rounded-lg p-3 flex-1 min-w-[120px]">
-                                    <span className="text-muted-foreground block">Position</span>
-                                    <span className="text-lg font-bold">{scoreSummary.position}<span className="text-sm font-normal text-muted-foreground">/{scoreSummary.totalStudents}</span></span>
-                                  </div>
-                                </div>
-                                <div>
-                                  <label className="text-sm font-medium">Teacher Comment</label>
-                                  <Textarea value={studentComment} onChange={e => setStudentComment(e.target.value)} placeholder="Enter comment..." />
-                                </div>
-                              </div>
-                            ) : null}
-                          </div>
-                          <DialogFooter><Button onClick={() => handleSubmit(s.id)} disabled={!scoreSummary}>Submit for Approval</Button></DialogFooter>
-                        </DialogPopup>
-                      </Dialog>
-                    ) : (
-                      <Button variant="outline" size="xs" disabled>
-                        {s.status === "teacher_submitted" ? "Awaiting Approval" : "Approved"}
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}</TableBody>
-            </Table>
+            {/* Mobile: stacked cards */}
+            <div className="space-y-2 sm:hidden">
+              {classStudents.map(s => (
+                <div key={s.id} className="rounded-md border border-border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="min-w-0 truncate text-sm font-medium">{s.name}</p>
+                    <ResultStatusBadge status={(s.status === "none" ? "draft" : s.status) as "draft" | "teacher_submitted" | "approved"} />
+                  </div>
+                  <div className="mt-2">{renderActions(s)}</div>
+                </div>
+              ))}
+            </div>
+            {/* sm+: table */}
+            <div className="hidden sm:block">
+              <Table>
+                <TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
+                <TableBody>{classStudents.map(s => (
+                  <TableRow key={s.id}>
+                    <TableCell>{s.name}</TableCell>
+                    <TableCell><ResultStatusBadge status={(s.status === "none" ? "draft" : s.status) as "draft" | "teacher_submitted" | "approved"} /></TableCell>
+                    <TableCell>{renderActions(s)}</TableCell>
+                  </TableRow>
+                ))}</TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       )}

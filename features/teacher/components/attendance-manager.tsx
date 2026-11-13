@@ -130,10 +130,22 @@ export function AttendanceManager({ classes, terms, activeSessionId, onGetStuden
         <Card>
           <CardHeader><CardTitle>Student Attendance</CardTitle><p className="text-xs text-muted-foreground">{date}</p></CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
-              <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell className="whitespace-nowrap">{s.name}</TableCell><TableCell><div className="flex flex-wrap gap-1.5">{STATUS_OPTIONS.map(status => (<Button key={status} variant={s.status === status ? "default" : "outline"} size="sm" onClick={() => updateStatus(s.id, status)}>{status.charAt(0).toUpperCase() + status.slice(1)}</Button>))}</div></TableCell></TableRow>))}</TableBody>
-            </Table>
+            {/* Mobile: stacked cards */}
+            <div className="space-y-2 sm:hidden">
+              {students.map(s => (
+                <div key={s.id} className="rounded-md border border-border p-3">
+                  <p className="mb-2 truncate text-sm font-medium">{s.name}</p>
+                  <div className="flex flex-wrap gap-1.5">{STATUS_OPTIONS.map(status => (<Button key={status} variant={s.status === status ? "default" : "outline"} size="sm" onClick={() => updateStatus(s.id, status)}>{status.charAt(0).toUpperCase() + status.slice(1)}</Button>))}</div>
+                </div>
+              ))}
+            </div>
+            {/* sm+: table */}
+            <div className="hidden sm:block">
+              <Table>
+                <TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+                <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell className="whitespace-nowrap">{s.name}</TableCell><TableCell><div className="flex flex-wrap gap-1.5">{STATUS_OPTIONS.map(status => (<Button key={status} variant={s.status === status ? "default" : "outline"} size="sm" onClick={() => updateStatus(s.id, status)}>{status.charAt(0).toUpperCase() + status.slice(1)}</Button>))}</div></TableCell></TableRow>))}</TableBody>
+              </Table>
+            </div>
             <Button className="mt-4 w-full sm:w-auto" onClick={handleSave}>Save Attendance</Button>
           </CardContent>
         </Card>

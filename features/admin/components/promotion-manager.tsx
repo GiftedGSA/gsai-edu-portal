@@ -6,7 +6,6 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectTrigger, SelectValue, SelectPopup, SelectItem } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
 import { toast } from "sonner"
 import { ArrowRight, Check, GraduationCap } from "lucide-react"
 
@@ -212,38 +211,33 @@ export function PromotionManager({
                               </span>
                             </div>
 
-                            <div className="max-h-48 overflow-y-auto border border-border rounded-sm">
-                              <Table>
-                                <TableHeader>
-                                  <TableRow>
-                                    <TableHead className="w-8" />
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Admission No</TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {students.map((s) => (
-                                    <TableRow key={s.id}>
-                                      <TableCell>
-                                        <button
-                                          onClick={() => toggleOne(s.student.id)}
-                                          className={`flex items-center justify-center w-5 h-5 rounded border ${
-                                            selected.has(s.student.id)
-                                              ? "bg-primary border-primary text-primary-foreground"
-                                              : "border-muted-foreground/30"
-                                          }`}
-                                        >
-                                          {selected.has(s.student.id) && <Check className="size-3" />}
-                                        </button>
-                                      </TableCell>
-                                      <TableCell className="text-xs">
+                            <div className="max-h-48 overflow-y-auto border border-border rounded-sm scrollbar-thin">
+                              <div className="divide-y divide-border">
+                                {students.map((s) => (
+                                  <div
+                                    key={s.id}
+                                    onClick={() => toggleOne(s.student.id)}
+                                    className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-muted/50"
+                                  >
+                                    <button
+                                      onClick={(e) => { e.stopPropagation(); toggleOne(s.student.id) }}
+                                      className={`flex shrink-0 items-center justify-center size-5 rounded border ${
+                                        selected.has(s.student.id)
+                                          ? "bg-primary border-primary text-primary-foreground"
+                                          : "border-muted-foreground/30"
+                                      }`}
+                                    >
+                                      {selected.has(s.student.id) && <Check className="size-3" />}
+                                    </button>
+                                    <div className="min-w-0 flex-1">
+                                      <p className="truncate text-xs font-medium">
                                         {s.student.lastName}, {s.student.firstName}
-                                      </TableCell>
-                                      <TableCell className="text-xs">{s.student.admissionNo}</TableCell>
-                                    </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
+                                      </p>
+                                      <p className="text-[11px] text-muted-foreground">{s.student.admissionNo}</p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
 
                             <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">

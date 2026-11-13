@@ -1,7 +1,15 @@
 "use client"
 
-import { useState, useCallback } from "react"
-import { Download } from "lucide-react"
+import { useState, useCallback, useMemo } from "react"
+import { Download, ArrowUpDown } from "lucide-react"
+import {
+  useReactTable,
+  getCoreRowModel,
+  getSortedRowModel,
+  flexRender,
+  type ColumnDef,
+  type SortingState,
+} from "@tanstack/react-table"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +27,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import type { ScoreSheetData } from "@/server/teacher/queries"
 
@@ -35,6 +44,18 @@ type ScoreSheetProps = {
   ) => Promise<Record<number, number>>
 }
 
+type ScoreSheetRow = {
+  studentId: number
+  name: string
+  scores: ScoreSheetData["students"][number]["scores"]
+  grandTotal: number
+  average: number
+  position: number | string
+}
+
+const stickyClasses =
+  "sticky left-0 z-10 border-r border-border bg-card shadow-[6px_0_10px_-6px_rgba(0,0,0,0.15)] dark:shadow-none"
+
 export function ScoreSheet({
   classes,
   terms,
@@ -46,6 +67,7 @@ export function ScoreSheet({
   const [data, setData] = useState<ScoreSheetData | null>(null)
   const [positions, setPositions] = useState<Record<number, number>>({})
   const [loading, setLoading] = useState(false)
+  const [sorting, setSorting] = useState<SortingState>([])
 
   const classId = Number(selectedClassId)
   const termId = Number(selectedTermId)
@@ -81,6 +103,85 @@ export function ScoreSheet({
     const total = getStudentTotal(studentId)
     return Math.round((total / subjectCount) * 100) / 100
   }
+
+  const rows: ScoreSheetRow[] = useMemo(() => {
+    if (!data) return []
+    return data.students.map((s) => ({
+      studentId: s.studentId,
+      name: `${s.lastName}, ${s.firstName}`,
+      scores: s.scores,
+      grandTotal: getStudentTotal(s.studentId),
+      average: getStudentAverage(s.studentId),
+      position: positions[s.studentId] ?? "-",
+    }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, positions])
+
+  const columns = useMemo<ColumnDef<ScoreSheetRow>[]>(() => {
+    if (!data) return []
+    return [
+      {
+        id: "student",
+        header: () => (
+          <span className="inline-flex items-center gap-1">
+            Student <ArrowUpDown className="size-3 opacity-50" />
+          </span>
+        ),
+        accessorFn: (row) => row.name,
+        cell: (info) => <span className="font-medium">{info.getValue<string>()}</span>,
+      },
+      ...data.subjects.map((sub) => ({
+        id: `subject-${sub.id}`,
+        header: () => (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            {sub.subjectName} <ArrowUpDown className="size-3 opacity-50" />
+          </span>
+        ),
+        accessorFn: (row: ScoreSheetRow) => row.scores[sub.id] ?? 0,
+        cell: ({ row }: { row: { original: ScoreSheetRow } }) =>
+          row.original.scores[sub.id]?.toString() ?? "-",
+      })),
+      {
+        id: "grandTotal",
+        header: () => (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            Grand Total <ArrowUpDown className="size-3 opacity-50" />
+          </span>
+        ),
+        accessorFn: (row) => row.grandTotal,
+        cell: ({ row }) => <span className="font-semibold">{row.original.grandTotal}</span>,
+      },
+      {
+        id: "average",
+        header: () => (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            Average <ArrowUpDown className="size-3 opacity-50" />
+          </span>
+        ),
+        accessorFn: (row) => row.average,
+        cell: ({ row }) => row.original.average.toFixed(1),
+      },
+      {
+        id: "position",
+        header: () => (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            Position <ArrowUpDown className="size-3 opacity-50" />
+          </span>
+        ),
+        accessorFn: (row) => (typeof row.position === "number" ? row.position : 0),
+        cell: ({ row }) => <span className="font-semibold">{row.original.position}</span>,
+      },
+    ]
+  }, [data])
+
+  const table = useReactTable({
+    data: rows,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    onSortingChange: setSorting,
+    state: { sorting },
+  })
 
   const handleExportCSV = useCallback(() => {
     if (!data) return
@@ -120,6 +221,8 @@ export function ScoreSheet({
     a.click()
     URL.revokeObjectURL(url)
   }, [data, positions, classId, termId])
+
+  const tableRows = table.getRowModel().rows
 
   return (
     <div className="space-y-6">
@@ -179,64 +282,90 @@ export function ScoreSheet({
               Export CSV
             </Button>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="sticky left-0 bg-card z-10 whitespace-nowrap">
-                    Student
-                  </TableHead>
-                  {data.subjects.map((sub) => (
-                    <TableHead
-                      key={sub.id}
-                      className="text-center border-l whitespace-nowrap"
-                    >
-                      {sub.subjectName}
-                    </TableHead>
-                  ))}
-                  <TableHead className="text-center border-l whitespace-nowrap">
-                    Grand Total
-                  </TableHead>
-                  <TableHead className="text-center whitespace-nowrap">
-                    Average
-                  </TableHead>
-                  <TableHead className="text-center whitespace-nowrap">
-                    Position
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.students.map((student) => {
-                  const grandTotal = getStudentTotal(student.studentId)
-                  const average = getStudentAverage(student.studentId)
-                  const position = positions[student.studentId] ?? "-"
-                  return (
-                    <TableRow key={student.studentId}>
-                      <TableCell className="sticky left-0 bg-card z-10 font-medium whitespace-nowrap">
-                        {student.lastName}, {student.firstName}
-                      </TableCell>
-                      {data.subjects.map((sub) => (
-                        <TableCell
-                          key={sub.id}
-                          className="text-center whitespace-nowrap border-l"
+          <CardContent>
+            {/* Mobile: card-per-student from the same TanStack row model */}
+            <div className="space-y-3 md:hidden">
+              {tableRows.map((row) => (
+                <div key={row.original.studentId} className="rounded-md border border-border p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="min-w-0 truncate text-sm font-medium">{row.original.name}</p>
+                    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">
+                      #{row.original.position}
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    {data.subjects.map((sub) => (
+                      <div key={sub.id} className="rounded border border-border/60 p-1.5 text-center">
+                        <p className="truncate text-[10px] text-muted-foreground" title={sub.subjectName}>
+                          {sub.subjectName}
+                        </p>
+                        <p className="text-sm font-medium">
+                          {row.original.scores[sub.id]?.toString() ?? "-"}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-2 text-xs">
+                    <div>
+                      <span className="block text-muted-foreground">Total</span>
+                      <span className="font-semibold">{row.original.grandTotal}</span>
+                    </div>
+                    <div>
+                      <span className="block text-muted-foreground">Average</span>
+                      <span className="font-semibold">{row.original.average.toFixed(1)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-muted-foreground">Position</span>
+                      <span className="font-semibold">{row.original.position}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop: TanStack table */}
+            <div className="hidden overflow-x-auto scrollbar-thin md:block">
+              <Table className="min-w-[720px] table-mobile-compact">
+                <TableHeader>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <TableHead
+                          key={header.id}
+                          onClick={header.column.getToggleSortingHandler()}
+                          className={cn(
+                            header.column.id === "student" && stickyClasses,
+                            header.column.id !== "student" &&
+                              "text-center whitespace-nowrap border-l",
+                            header.column.getCanSort() && "cursor-pointer select-none"
+                          )}
                         >
-                          {student.scores[sub.id]?.toString() ?? "-"}
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                        </TableHead>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableHeader>
+                <TableBody>
+                  {tableRows.map((row) => (
+                    <TableRow key={row.id}>
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell
+                          key={cell.id}
+                          className={cn(
+                            cell.column.id === "student" && stickyClasses,
+                            cell.column.id !== "student" &&
+                              "text-center whitespace-nowrap border-l"
+                          )}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
-                      <TableCell className="text-center font-semibold whitespace-nowrap border-l">
-                        {grandTotal}
-                      </TableCell>
-                      <TableCell className="text-center whitespace-nowrap">
-                        {average.toFixed(1)}
-                      </TableCell>
-                      <TableCell className="text-center font-semibold whitespace-nowrap">
-                        {position}
-                      </TableCell>
                     </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       )}

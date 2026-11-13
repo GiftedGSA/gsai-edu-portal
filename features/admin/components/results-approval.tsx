@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogPopup, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table"
+import { SubjectScoreTable } from "@/components/shared/subject-score-table"
 import { type ColumnDef } from "@tanstack/react-table"
 import { Eye, Loader2 } from "lucide-react"
 import { toast } from "sonner"
@@ -180,33 +180,7 @@ export function ResultsApproval({ pendingResults, approvedResults, onApprove, on
                   <div className="space-y-4">
                     <div>
                       <h4 className="text-sm font-semibold mb-2">Student Performance</h4>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Subject</TableHead>
-                            {scoreSummary.subjects[0]?.components.map((c, i) => (
-                              <TableHead key={i} className="text-right">{c.column}</TableHead>
-                            ))}
-                            <TableHead className="text-right">Total</TableHead>
-                            <TableHead className="text-right">Max</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {scoreSummary.subjects.map((subj) => (
-                            <TableRow key={subj.subjectId}>
-                              <TableCell>{subj.subjectName}</TableCell>
-                              {subj.components.map((c, i) => (
-                                <TableCell key={i} className="text-right">{c.score}/{c.maxScore}</TableCell>
-                              ))}
-                              {subj.components.length === 0 && (
-                                <TableCell className="text-right text-muted-foreground" colSpan={scoreSummary.subjects[0]?.components.length || 1}>—</TableCell>
-                              )}
-                              <TableCell className="text-right font-medium">{subj.total}</TableCell>
-                              <TableCell className="text-right text-muted-foreground">{subj.maxTotal}</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
+                      <SubjectScoreTable subjects={scoreSummary.subjects} />
                     </div>
                     <div className="flex flex-wrap gap-4 text-sm">
                       <div className="bg-muted rounded-lg p-3 flex-1 min-w-[120px]">

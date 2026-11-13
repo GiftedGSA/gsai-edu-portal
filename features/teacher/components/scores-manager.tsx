@@ -157,10 +157,33 @@ export function ScoresManager({ subjects, terms, onGetClassSubject, onGetClassSt
         <Card>
           <CardHeader><CardTitle>Score Entry</CardTitle><p className="text-xs text-muted-foreground">Total obtainable: {scoreSetup.reduce((s, c) => s + c.maxScore, 0)}</p></CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader><TableRow><TableHead className="sticky left-0 z-10 whitespace-nowrap bg-card">Student</TableHead>{scoreSetup.map(col => (<TableHead key={col.id} className="whitespace-nowrap">{col.columnName}<span className="ml-1 text-xs text-muted-foreground">({col.maxScore})</span></TableHead>))}<TableHead className="text-center font-medium whitespace-nowrap">Total</TableHead></TableRow></TableHeader>
-              <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell className="sticky left-0 z-10 bg-card font-medium whitespace-nowrap">{s.name}</TableCell>{scoreSetup.map(col => (<TableCell key={col.id}><Input type="number" inputMode="numeric" className="h-10 w-20 max-w-20" min={0} max={col.maxScore} value={scores[s.id]?.[col.id] ?? ""} onChange={e => updateCell(s.id, col.id, e.target.value)} /></TableCell>))}<TableCell className="text-center font-semibold">{getStudentTotal(s.id)}</TableCell></TableRow>))}</TableBody>
-            </Table>
+            {/* Mobile: card-per-student entry */}
+            <div className="space-y-3 md:hidden">
+              {students.map(s => (
+                <div key={s.id} className="rounded-md border border-border p-4">
+                  <p className="mb-3 text-sm font-medium">{s.name}</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {scoreSetup.map(col => (
+                      <label key={col.id} className="block">
+                        <span className="mb-1 block truncate text-xs text-muted-foreground">{col.columnName} ({col.maxScore})</span>
+                        <Input type="number" inputMode="numeric" className="h-10 w-full" min={0} max={col.maxScore} value={scores[s.id]?.[col.id] ?? ""} onChange={e => updateCell(s.id, col.id, e.target.value)} />
+                      </label>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-border pt-2 text-sm">
+                    <span className="text-muted-foreground">Total</span>
+                    <span className="font-semibold">{getStudentTotal(s.id)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {/* Desktop: table entry */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader><TableRow><TableHead className="sticky left-0 z-10 whitespace-nowrap bg-card">Student</TableHead>{scoreSetup.map(col => (<TableHead key={col.id} className="whitespace-nowrap">{col.columnName}<span className="ml-1 text-xs text-muted-foreground">({col.maxScore})</span></TableHead>))}<TableHead className="text-center font-medium whitespace-nowrap">Total</TableHead></TableRow></TableHeader>
+                <TableBody>{students.map(s => (<TableRow key={s.id}><TableCell className="sticky left-0 z-10 border-r border-border bg-card font-medium whitespace-nowrap">{s.name}</TableCell>{scoreSetup.map(col => (<TableCell key={col.id}><Input type="number" inputMode="numeric" className="h-10 w-20 max-w-20" min={0} max={col.maxScore} value={scores[s.id]?.[col.id] ?? ""} onChange={e => updateCell(s.id, col.id, e.target.value)} /></TableCell>))}<TableCell className="text-center font-semibold">{getStudentTotal(s.id)}</TableCell></TableRow>))}</TableBody>
+              </Table>
+            </div>
             <Button className="mt-4 w-full sm:w-auto" onClick={handleSave}>Save Scores</Button>
           </CardContent>
         </Card>

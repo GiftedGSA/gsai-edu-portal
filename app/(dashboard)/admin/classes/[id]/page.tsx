@@ -89,7 +89,7 @@ export default async function ClassDetailPage({
           </CardHeader>
           <CardContent>
             {students.length > 0 ? (
-              <Table>
+              <Table className="min-w-[480px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-12">S/N</TableHead>
@@ -122,7 +122,7 @@ export default async function ClassDetailPage({
           </CardHeader>
           <CardContent>
             {subjects.length > 0 ? (
-              <Table>
+              <Table className="min-w-[420px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Subject</TableHead>

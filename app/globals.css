@@ -132,3 +132,27 @@
 html, body {
   overflow-x: hidden;
 }
+
+@layer utilities {
+  .pt-safe {
+    padding-top: max(env(safe-area-inset-top), 0px);
+  }
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}
+
+/* Compact table cells on small screens (unlayered so it wins over p-4 utilities) */
+.table-mobile-compact th,
+.table-mobile-compact td {
+  padding: 0.5rem;
+}
+@media (min-width: 640px) {
+  .table-mobile-compact th,
+  .table-mobile-compact td {
+    padding: 1rem;
+  }
+}
