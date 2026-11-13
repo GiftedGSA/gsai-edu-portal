@@ -89,6 +89,13 @@ export function DashboardLayout({ children, role, name }: DashboardLayoutProps) 
     localStorage.setItem("darkMode", darkMode.toString())
   }, [darkMode])
 
+  useEffect(() => {
+    document.body.style.overflow = sidebarOpen ? "hidden" : ""
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [sidebarOpen])
+
   const navItems = roleNav[role] || []
   const activeLabel = navItems.find((item) => item.href === pathname)?.label
 
@@ -148,7 +155,7 @@ export function DashboardLayout({ children, role, name }: DashboardLayoutProps) 
           </ul>
         </nav>
 
-        <div className="border-t border-border p-3">
+        <div className="border-t border-border p-3 pb-safe">
           <div className="mb-2 px-3 py-2 text-xs text-muted-foreground">
             {name}
           </div>
@@ -177,7 +184,7 @@ export function DashboardLayout({ children, role, name }: DashboardLayoutProps) 
 
       {/* Main content */}
       <div className="flex flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-background px-4 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border bg-background px-4 pt-safe lg:px-8">
           <Button
             variant="ghost"
             size="icon-xs"
@@ -192,7 +199,7 @@ export function DashboardLayout({ children, role, name }: DashboardLayoutProps) 
           <div className="flex-1" />
           <span className="text-xs text-muted-foreground">{name}</span>
         </header>
-        <main className="flex-1 p-4 lg:p-8">
+        <main className="flex-1 p-4 pb-safe lg:p-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

@@ -17,18 +17,52 @@ import {
 } from "@/lib/validations";
 import { z } from "zod";
 
+export type RegistrationResult = { error: string } | { id: number }[];
+
+function getUniqueViolationMessage(
+  err: unknown,
+  label: string,
+  field: string
+): string | null {
+  const cause = (
+    err as { cause?: { code?: string; detail?: string } } | undefined
+  )?.cause;
+  if (cause?.code === "23505") {
+    const match = cause.detail?.match(/\(([^)]+)\)=\(([^)]+)\)/);
+    const value = match?.[2] ?? "";
+    return `A ${label} with ${field} "${value}" already exists.`;
+  }
+  return null;
+}
+
 export async function registerTeacher(
   data: z.infer<typeof teacherSchema>
-) {
+): Promise<RegistrationResult> {
   const parsed = teacherSchema.parse(data);
-  return db.insert(teacher).values(parsed).returning();
+  try {
+    return await db.insert(teacher).values(parsed).returning();
+  } catch (err) {
+    const message = getUniqueViolationMessage(err, "teacher", "staff ID");
+    if (message) return { error: message };
+    throw err;
+  }
 }
 
 export async function registerStudent(
   data: z.infer<typeof studentSchema>
-) {
+): Promise<RegistrationResult> {
   const parsed = studentSchema.parse(data);
-  return db.insert(student).values(parsed).returning();
+  try {
+    return await db.insert(student).values(parsed).returning();
+  } catch (err) {
+    const message = getUniqueViolationMessage(
+      err,
+      "student",
+      "admission number"
+    );
+    if (message) return { error: message };
+    throw err;
+  }
 }
 
 export async function createSession(

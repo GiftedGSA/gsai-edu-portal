@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import { toast } from "sonner"
+import type { RegistrationResult } from "@/server/admin/creation"
 
 const studentSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -19,7 +20,7 @@ const studentSchema = z.object({
 })
 
 type StudentFormProps = {
-  onSubmit: (data: { admissionNo: string; passwordHash: string; firstName: string; lastName: string; middleName?: string }) => Promise<{ id: number }[]>
+  onSubmit: (data: { admissionNo: string; passwordHash: string; firstName: string; lastName: string; middleName?: string }) => Promise<RegistrationResult>
 }
 
 export function StudentForm({ onSubmit }: StudentFormProps) {
@@ -33,13 +34,17 @@ export function StudentForm({ onSubmit }: StudentFormProps) {
     try {
       const bcrypt = await import("bcryptjs")
       const passwordHash = await bcrypt.hash(values.password, 10)
-      await onSubmit({
+      const result = await onSubmit({
         firstName: values.firstName,
         lastName: values.lastName,
         middleName: values.middleName || undefined,
         admissionNo: values.admissionNo,
         passwordHash,
       })
+      if ("error" in result) {
+        toast.error(result.error)
+        return
+      }
       toast.success("Student created successfully")
       form.reset()
       router.refresh()

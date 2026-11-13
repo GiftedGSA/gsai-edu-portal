@@ -113,7 +113,74 @@ export function ReportCard({
         </div>
       </div>
 
-      <div ref={printRef} className="report-card print-sheet">
+      {/* Mobile: responsive summary */}
+      <div className="mb-6 space-y-4 md:hidden">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-md border border-border p-3">
+            <p className="text-xs text-muted-foreground">Total Score</p>
+            <p className="text-lg font-bold">{totalScore}/{totalMax}</p>
+            <p className="text-xs text-muted-foreground">{averagePct}%</p>
+          </div>
+          <div className="rounded-md border border-border p-3">
+            <p className="text-xs text-muted-foreground">Average</p>
+            <p className="text-lg font-bold">{average.toFixed(1)}</p>
+            <p className="text-xs text-muted-foreground">Grade: {overallGrade}</p>
+          </div>
+          <div className="rounded-md border border-border p-3">
+            <p className="text-xs text-muted-foreground">Position</p>
+            <p className="text-lg font-bold">{position} <span className="text-sm font-normal text-muted-foreground">/ {totalStudents}</span></p>
+          </div>
+          <div className="rounded-md border border-border p-3">
+            <p className="text-xs text-muted-foreground">Attendance</p>
+            <p className="text-lg font-bold">{attendancePct}%</p>
+            <p className="text-xs text-muted-foreground">{attendancePresent}/{attendanceTotal} days</p>
+          </div>
+        </div>
+
+        <div className="rounded-md border border-border p-3 text-sm">
+          <p className="font-semibold">{report.student?.lastName} {report.student?.firstName}</p>
+          <p className="text-muted-foreground text-xs">
+            {report.class?.name} · {report.term?.name} · {report.term?.session?.name}
+          </p>
+          <p className="text-muted-foreground text-xs">Admission No: {report.student?.admissionNo}</p>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-sm font-semibold">Subject Scores</p>
+          {subjects.map((subj) => {
+            const scaledTotal = subj.maxTotal > 0 ? Math.round((subj.total / subj.maxTotal) * 100) : 0
+            return (
+              <div key={subj.subjectId} className="rounded-md border border-border p-3">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="min-w-0 truncate font-medium">{subj.subject}</span>
+                  <span className="shrink-0 font-semibold">{scaledTotal}<span className="font-normal text-muted-foreground">/100</span></span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {subj.components.length > 0
+                    ? subj.components.map((c) => `${c.column} ${c.score}/${c.maxScore}`).join(" · ")
+                    : "No scores recorded"}
+                </p>
+                <p className="mt-1 text-xs font-medium">{getGrade(subj.total, subj.maxTotal)} — {getRemark(subj.total, subj.maxTotal)}</p>
+              </div>
+            )
+          })}
+        </div>
+
+        <PerformanceChart subjects={subjects} />
+
+        <div className="rounded-md border border-border p-3">
+          <p className="font-semibold text-xs mb-1">Class Teacher&apos;s Comment</p>
+          <p className="text-sm text-muted-foreground min-h-[24px]">{report.classTeacherComment || "No comment"}</p>
+        </div>
+
+        <div className="rounded-md border border-border p-3">
+          <p className="font-semibold text-xs mb-1">Head Teacher&apos;s Comment</p>
+          <p className="text-sm text-muted-foreground min-h-[24px]">{report.adminComment || "No comment"}</p>
+        </div>
+      </div>
+
+      {/* Print / desktop sheet */}
+      <div ref={printRef} className="report-card print-sheet max-md:hidden">
         <SchoolHeader term={report.term?.name ?? ""} session={report.term?.session?.name ?? ""} />
 
         {/* Student Information */}

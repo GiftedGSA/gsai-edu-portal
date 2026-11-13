@@ -30,7 +30,7 @@ export function ConfirmDeleteDialog({
       <AlertDialogPopup>
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end">
           <AlertDialogClose className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
             Cancel
           </AlertDialogClose>

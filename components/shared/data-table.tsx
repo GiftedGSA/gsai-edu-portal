@@ -11,6 +11,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type Cell,
 } from "@tanstack/react-table"
 import {
   Table,
@@ -31,6 +32,18 @@ type DataTableProps<TData, TValue> = {
   searchKey?: string
   searchPlaceholder?: string
   pageSize?: number
+  /** Optional custom card renderer for mobile screens (below md) */
+  mobileCard?: (row: TData) => React.ReactNode
+}
+
+function getCellLabel<TData, TValue>(cell: Cell<TData, TValue>): string {
+  const def = cell.column.columnDef
+  if (typeof def.header === "string" && def.header) return def.header
+  const id = cell.column.id ?? ""
+  const key = id.includes(".") ? id.split(".").pop()! : id
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/^./, (c) => c.toUpperCase())
 }
 
 export function DataTable<TData, TValue>({
@@ -39,6 +52,7 @@ export function DataTable<TData, TValue>({
   searchKey,
   searchPlaceholder = "Search...",
   pageSize = 10,
+  mobileCard,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -64,6 +78,8 @@ export function DataTable<TData, TValue>({
     },
   })
 
+  const rows = table.getRowModel().rows
+
   return (
     <div>
       {searchKey && (
@@ -76,8 +92,53 @@ export function DataTable<TData, TValue>({
           />
         </div>
       )}
-      <div className="rounded-md border border-border">
-        <Table>
+
+      {/* Mobile: card list */}
+      <div className="md:hidden">
+        {rows?.length ? (
+          <div className="space-y-3">
+            {rows.map((row) => (
+              <div
+                key={row.id}
+                className="rounded-md border border-border bg-card p-4"
+              >
+                {mobileCard ? (
+                  mobileCard(row.original)
+                ) : (
+                  <div className="space-y-2.5">
+                    {row.getVisibleCells().map((cell) => (
+                      <div
+                        key={cell.id}
+                        className="flex items-center justify-between gap-3"
+                      >
+                        <span className="shrink-0 text-xs uppercase tracking-wider text-muted-foreground">
+                          {getCellLabel(cell)}
+                        </span>
+                        <div className="min-w-0 text-sm">
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-md border border-border">
+            <div className="flex h-24 items-center justify-center">
+              <EmptyState />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Desktop: table */}
+      <div className="hidden rounded-md border border-border md:block">
+        <Table className="min-w-[640px]">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -97,8 +158,8 @@ export function DataTable<TData, TValue>({
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
+            {rows?.length ? (
+              rows.map((row) => (
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
@@ -126,32 +187,35 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
-          Page {table.getState().pagination.pageIndex + 1} of{" "}
-          {table.getPageCount()}
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 w-9 p-0"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <ChevronLeft className="size-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 w-9 p-0"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            <ChevronRight className="size-4" />
-          </Button>
+
+      {table.getPageCount() > 0 && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            Page {table.getState().pagination.pageIndex + 1} of{" "}
+            {table.getPageCount()}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 w-10 md:h-8 md:w-9"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
+              <ChevronLeft className="size-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 w-10 md:h-8 md:w-9"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
+              <ChevronRight className="size-4" />
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

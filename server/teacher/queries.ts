@@ -23,9 +23,31 @@ export async function getAssignedSubjects(teacherId: number) {
 
 
 export async function getAssignedClasses(teacherId: number) {
-  return db.query.schoolClass.findMany({
-    where: eq(schoolClass.classTeacherId, teacherId),
+  const [asClassTeacher, subjectAssignments] = await Promise.all([
+    db.query.schoolClass.findMany({
+      where: eq(schoolClass.classTeacherId, teacherId),
+    }),
+    db.query.classSubject.findMany({
+      where: eq(classSubject.teacherId, teacherId),
+      with: {
+        class: true,
+      },
+    }),
+  ]);
+
+  const classMap = new Map<number, { id: number; name: string }>();
+  asClassTeacher.forEach((c) => {
+    classMap.set(c.id, { id: c.id, name: c.name });
   });
+  subjectAssignments.forEach((cs) => {
+    if (cs.class) {
+      classMap.set(cs.class.id, { id: cs.class.id, name: cs.class.name });
+    }
+  });
+
+  return Array.from(classMap.values()).sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
 }
 
 

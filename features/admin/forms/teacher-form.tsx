@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import { toast } from "sonner"
+import type { RegistrationResult } from "@/server/admin/creation"
 
 const teacherSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -19,7 +20,7 @@ const teacherSchema = z.object({
 type TeacherFormValues = z.infer<typeof teacherSchema>
 
 type TeacherFormProps = {
-  onSubmit: (data: { name: string; staffId: string; passwordHash: string }) => Promise<{ id: number }[]>
+  onSubmit: (data: { name: string; staffId: string; passwordHash: string }) => Promise<RegistrationResult>
 }
 
 export function TeacherForm({ onSubmit }: TeacherFormProps) {
@@ -33,7 +34,11 @@ export function TeacherForm({ onSubmit }: TeacherFormProps) {
     try {
       const bcrypt = await import("bcryptjs")
       const passwordHash = await bcrypt.hash(values.password, 10)
-      await onSubmit({ name: values.name, staffId: values.staffId, passwordHash })
+      const result = await onSubmit({ name: values.name, staffId: values.staffId, passwordHash })
+      if ("error" in result) {
+        toast.error(result.error)
+        return
+      }
       toast.success("Teacher created successfully")
       form.reset()
       router.refresh()
