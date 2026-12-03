@@ -4,8 +4,13 @@ import { reportCard } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
 import { PageHeader } from "@/components/shared/page-header"
 import { ResultsApproval } from "@/features/admin/components/results-approval"
-import { getPendingResults } from "@/server/admin/result"
-import { approveResult, rejectResult } from "@/server/admin/result"
+import {
+  approveResult,
+  getApprovedReportCardsForClassTerm,
+  getPendingResults,
+  rejectResult,
+} from "@/server/admin/result"
+import { getStudentReportCard } from "@/server/student/results"
 import { ExportCsv } from "@/components/shared/export-csv"
 
 export default async function AdminResultsPage() {
@@ -15,7 +20,15 @@ export default async function AdminResultsPage() {
   const pending = await getPendingResults()
   const approved = await db.query.reportCard.findMany({
     where: eq(reportCard.status, "approved"),
-    with: { student: true, class: true, term: true },
+    with: {
+      student: true,
+      class: true,
+      term: {
+        with: {
+          session: true,
+        },
+      },
+    },
   })
 
   const csvData = approved.map((r) => ({
@@ -35,6 +48,26 @@ export default async function AdminResultsPage() {
   async function handleReject(reportCardId: number) {
     "use server"
     await rejectResult(reportCardId)
+  }
+
+  async function handleGetReportCard(studentId: number, termId: number) {
+    "use server"
+    const currentSession = await auth()
+    if (currentSession?.user?.type !== "admin") {
+      throw new Error("Unauthorized")
+    }
+
+    return getStudentReportCard(studentId, termId)
+  }
+
+  async function handleGetClassTermReportCards(classId: number, termId: number) {
+    "use server"
+    const currentSession = await auth()
+    if (currentSession?.user?.type !== "admin") {
+      throw new Error("Unauthorized")
+    }
+
+    return getApprovedReportCardsForClassTerm(classId, termId)
   }
 
   return (
@@ -58,6 +91,8 @@ export default async function AdminResultsPage() {
         approvedResults={approved}
         onApprove={handleApprove}
         onReject={handleReject}
+        onGetReportCard={handleGetReportCard}
+        onGetClassTermReportCards={handleGetClassTermReportCards}
       />
     </div>
   )

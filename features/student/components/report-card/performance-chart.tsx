@@ -15,9 +15,10 @@ const CHART_BLUE = "#3B82F6"
 
 type Props = {
   subjects: SubjectGroup[]
+  animated?: boolean
 }
 
-export function PerformanceChart({ subjects }: Props) {
+export function PerformanceChart({ subjects, animated = true }: Props) {
   const data = subjects.map((s) => ({
     subject: s.subject.length > 10 ? s.subject.slice(0, 10) + "…" : s.subject,
     score: s.total,
@@ -66,7 +67,13 @@ export function PerformanceChart({ subjects }: Props) {
                 return [`${payload.score}/${payload.max} (${payload.pct}%)`, "Score"]
               }}
             />
-            <Bar dataKey="pct" radius={[2, 2, 0, 0]} maxBarSize={40} fill={CHART_BLUE} />
+            <Bar
+              dataKey="pct"
+              radius={[2, 2, 0, 0]}
+              maxBarSize={40}
+              fill={CHART_BLUE}
+              isAnimationActive={animated}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

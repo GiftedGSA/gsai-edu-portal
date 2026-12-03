@@ -10,6 +10,42 @@ export type SubjectGroup = {
   components: { column: string; score: number; maxScore: number }[];
 };
 
+type ScoreForGrouping = {
+  classSubjectId: number;
+  score: number;
+  scoreSetup: { columnName: string; maxScore: number };
+  classSubject: { subject: { id: number; name: string } };
+};
+
+export function groupScoresBySubject(scores: ScoreForGrouping[]): SubjectGroup[] {
+  return Object.values(
+    scores.reduce<Record<number, SubjectGroup>>((acc, score) => {
+      const key = score.classSubjectId;
+
+      if (!acc[key]) {
+        acc[key] = {
+          subjectId: score.classSubject.subject.id,
+          subject: score.classSubject.subject.name,
+          total: 0,
+          maxTotal: 0,
+          components: [],
+        };
+      }
+
+      acc[key].components.push({
+        column: score.scoreSetup.columnName,
+        score: score.score,
+        maxScore: score.scoreSetup.maxScore,
+      });
+
+      acc[key].total += score.score;
+      acc[key].maxTotal += score.scoreSetup.maxScore;
+
+      return acc;
+    }, {})
+  );
+}
+
 export async function getStudentReportCard(studentId: number, termId: number) {
   const result = await db.query.reportCard.findFirst({
     where: and(
@@ -51,32 +87,7 @@ export async function getStudentReportCard(studentId: number, termId: number) {
     },
   });
 
-  const grouped = Object.values(
-    scores.reduce<Record<number, SubjectGroup>>((acc, score) => {
-      const key = score.classSubjectId;
-
-      if (!acc[key]) {
-        acc[key] = {
-          subjectId: score.classSubject.subject.id,
-          subject: score.classSubject.subject.name,
-          total: 0,
-          maxTotal: 0,
-          components: [],
-        };
-      }
-
-      acc[key].components.push({
-        column: score.scoreSetup.columnName,
-        score: score.score,
-        maxScore: score.scoreSetup.maxScore,
-      });
-
-      acc[key].total += score.score;
-      acc[key].maxTotal += score.scoreSetup.maxScore;
-
-      return acc;
-    }, {})
-  );
+  const grouped = groupScoresBySubject(scores);
 
   const totalScore = grouped.reduce((sum, subject) => sum + subject.total, 0);
   const totalMax = grouped.reduce((sum, subject) => sum + subject.maxTotal, 0);
