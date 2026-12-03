@@ -14,6 +14,9 @@ import { type ColumnDef } from "@tanstack/react-table"
 import { Eye, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import type { StudentScoreSummary } from "@/server/teacher/queries"
+import type { ReportCardProps } from "@/features/student/components/report-card/types"
+import { BulkResultPdfDownload } from "./bulk-result-pdf-download"
+import { DownloadResultPdfButton } from "./download-result-pdf-button"
 
 type ResultRow = {
   id: number
@@ -22,7 +25,7 @@ type ResultRow = {
   termId: number
   student: { firstName: string; lastName: string }
   class: { name: string }
-  term: { name: string }
+  term: { name: string; session?: { name: string } | null }
   classTeacherComment: string | null
   status: string
 }
@@ -32,6 +35,18 @@ type ResultsApprovalProps = {
   approvedResults: ResultRow[]
   onApprove: (reportCardId: number, comment: string) => Promise<void>
   onReject: (reportCardId: number) => Promise<void>
+  onGetReportCard: (
+    studentId: number,
+    termId: number
+  ) => Promise<ReportCardProps>
+  onGetClassTermReportCards: (
+    classId: number,
+    termId: number
+  ) => Promise<ReportCardProps[]>
+}
+
+function formatTerm(term: ResultRow["term"]) {
+  return [term.session?.name, term.name].filter(Boolean).join(" - ")
 }
 
 async function fetchStudentScores(studentId: number, classId: number, termId: number, signal?: AbortSignal): Promise<StudentScoreSummary | null> {
@@ -44,7 +59,14 @@ async function fetchStudentScores(studentId: number, classId: number, termId: nu
   return res.json()
 }
 
-export function ResultsApproval({ pendingResults, approvedResults, onApprove, onReject }: ResultsApprovalProps) {
+export function ResultsApproval({
+  pendingResults,
+  approvedResults,
+  onApprove,
+  onReject,
+  onGetReportCard,
+  onGetClassTermReportCards,
+}: ResultsApprovalProps) {
   const router = useRouter()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedResult, setSelectedResult] = useState<ResultRow | null>(null)
@@ -139,7 +161,20 @@ export function ResultsApproval({ pendingResults, approvedResults, onApprove, on
   const approvedColumns: ColumnDef<ResultRow>[] = [
     { header: "Student", cell: ({ row }) => `${row.original.student.firstName} ${row.original.student.lastName}` },
     { accessorKey: "class.name", header: "Class" },
+    { header: "Term", cell: ({ row }) => formatTerm(row.original.term) },
     { header: "Status", cell: () => <Badge variant="success">Approved</Badge> },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => (
+        <DownloadResultPdfButton
+          studentId={row.original.studentId}
+          termId={row.original.termId}
+          onGetReportCard={onGetReportCard}
+          label="PDF"
+        />
+      ),
+    },
   ]
 
   return (
@@ -153,6 +188,10 @@ export function ResultsApproval({ pendingResults, approvedResults, onApprove, on
           <DataTable columns={pendingColumns} data={pendingResults} searchKey="student.firstName" searchPlaceholder="Search student..." />
         </TabsContent>
         <TabsContent value="approved">
+          <BulkResultPdfDownload
+            approvedResults={approvedResults}
+            onGetReportCards={onGetClassTermReportCards}
+          />
           <DataTable columns={approvedColumns} data={approvedResults} searchKey="student.firstName" searchPlaceholder="Search student..." />
         </TabsContent>
       </Tabs>
