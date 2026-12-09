@@ -102,11 +102,7 @@ export function ReportCard({
             <p className="text-lg font-bold">{average.toFixed(1)}</p>
             <p className="text-xs text-muted-foreground">Grade: {overallGrade}</p>
           </div>
-          <div className="rounded-md border border-border p-3">
-            <p className="text-xs text-muted-foreground">Position</p>
-            <p className="text-lg font-bold">{position} <span className="text-sm font-normal text-muted-foreground">/ {totalStudents}</span></p>
-          </div>
-          <div className="rounded-md border border-border p-3">
+          <div className="col-span-2 rounded-md border border-border p-3">
             <p className="text-xs text-muted-foreground">Attendance</p>
             <p className="text-lg font-bold">{attendancePct}%</p>
             <p className="text-xs text-muted-foreground">{attendancePresent}/{attendanceTotal} days</p>
