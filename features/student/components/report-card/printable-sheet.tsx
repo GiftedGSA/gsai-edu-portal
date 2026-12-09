@@ -20,8 +20,6 @@ export const PrintableReportSheet = forwardRef<
     subjects,
     totalScore,
     totalMax,
-    position,
-    totalStudents,
     classTeacherName,
     attendancePresent,
     attendanceTotal,
@@ -223,13 +221,10 @@ export const PrintableReportSheet = forwardRef<
           </p>
         </div>
         <div className="border border-black rounded-sm p-3">
-          <p className="text-[10px] text-gray-500">Position</p>
-          <p className="text-lg font-bold text-black">
-            {position}
-            <span className="text-sm text-gray-500"> / {totalStudents}</span>
-          </p>
+          <p className="text-[10px] text-gray-500">Attendance</p>
+          <p className="text-lg font-bold text-black">{attendancePct}%</p>
           <p className="text-[10px] text-gray-500">
-            Attendance: {attendancePresent}/{attendanceTotal} ({attendancePct}%)
+            {attendancePresent}/{attendanceTotal} days
           </p>
         </div>
       </div>
