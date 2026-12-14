@@ -22,7 +22,12 @@ export type ReportData = {
   status: string
   approvedBy: number | null
   approvedAt: Date | null
-  student: { firstName: string; lastName: string; admissionNo: string } | null
+  student: {
+    firstName: string
+    lastName: string
+    middleName?: string | null
+    admissionNo: string
+  } | null
   class: { name: string } | null
   term: { name: string; session: { name: string }; nextTermBegins: string | null } | null
 }
