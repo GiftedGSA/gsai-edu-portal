@@ -32,6 +32,13 @@ export function ReportCard({
   const averagePct = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0
   const overallGrade = getGrade(totalScore, totalMax)
   const attendancePct = attendanceTotal > 0 ? Math.round((attendancePresent / attendanceTotal) * 100) : 0
+  const studentName = [
+    report.student?.firstName,
+    report.student?.middleName,
+    report.student?.lastName,
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   const printableProps = {
     report,
@@ -110,7 +117,7 @@ export function ReportCard({
         </div>
 
         <div className="rounded-md border border-border p-3 text-sm">
-          <p className="font-semibold">{report.student?.lastName} {report.student?.firstName}</p>
+          <p className="font-semibold">{studentName}</p>
           <p className="text-muted-foreground text-xs">
             {report.class?.name} · {report.term?.name} · {report.term?.session?.name}
           </p>

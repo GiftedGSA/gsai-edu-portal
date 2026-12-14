@@ -37,6 +37,13 @@ export const PrintableReportSheet = forwardRef<
     attendanceTotal > 0
       ? Math.round((attendancePresent / attendanceTotal) * 100)
       : 0
+  const studentName = [
+    report.student?.firstName,
+    report.student?.middleName,
+    report.student?.lastName,
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   return (
     <div ref={ref} className={className}>
@@ -65,7 +72,7 @@ export const PrintableReportSheet = forwardRef<
                 Name:
               </td>
               <td className="border border-black px-3 py-1.5 w-1/4 text-xs text-black">
-                {report.student?.lastName} {report.student?.firstName}
+                {studentName}
               </td>
               <td className="border border-black px-3 py-1.5 w-1/4 font-semibold text-xs text-black">
                 Class:
